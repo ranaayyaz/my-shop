@@ -1,19 +1,31 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "./firebase";
-import Contact from "./pages/Contact";
 import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
-import AdminLogin from "./pages/AdminLogin";
-import AdminPanel from "./pages/AdminPanel";
-import AddProduct from "./pages/AddProduct";
-import AdminMessages from "./pages/AdminMessages";
+import CartPage from "./pages/CartPage";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
-import CartPage from "./pages/CartPage";
-import { PrivacyPolicy, RefundPolicy, ShippingInfo } from "./pages/Policies";
 import { CartProvider } from "./context/CartContext";
+
+// SPEED: Admin aur baqi secondary pages ab alag chhote hisso (chunks) me load hote hain —
+// customer ko sirf Shop / Product / Cart ka code download karna parta hai,
+// admin panel ka bhari code us ke mobile par fazool load nahi hota.
+const Contact = lazy(() => import("./pages/Contact"));
+const AdminLogin = lazy(() => import("./pages/AdminLogin"));
+const AdminPanel = lazy(() => import("./pages/AdminPanel"));
+const AddProduct = lazy(() => import("./pages/AddProduct"));
+const AdminMessages = lazy(() => import("./pages/AdminMessages"));
+const PrivacyPolicy = lazy(() => import("./pages/Policies").then(m => ({ default: m.PrivacyPolicy })));
+const RefundPolicy = lazy(() => import("./pages/Policies").then(m => ({ default: m.RefundPolicy })));
+const ShippingInfo = lazy(() => import("./pages/Policies").then(m => ({ default: m.ShippingInfo })));
+
+// Lazy page load hote waqt ki chhoti si loading screen
+function PageLoading() {
+  return <div className="min-h-screen flex items-center justify-center font-bold text-xl">Loading...</div>;
+}
+
 // Footer sirf customer pages par — admin pages (/admin...) par nahi
 function FooterGate() {
   const location = useLocation();
@@ -40,10 +52,19 @@ function WhatsAppFloat() {
   );
 }
 
+// Admin pages ki hifazat — sirf yehi pages login ka intezar karte hain.
+// Pehle POORI site (customer sameet) Firebase Auth ke jawab tak ruki rehti thi,
+// jis se har customer ko khali "Loading..." dikhta tha. Ab store foran khulta hai.
+function AdminGuard({ user, children }) {
+  if (user === undefined) return <PageLoading />;
+  if (!user) return <Navigate to="/admin/login" />;
+  return children;
+}
+
 export default function App() {
   const [user, setUser] = useState(undefined);
 
-  // Check karna ke admin login hai ya nahi
+  // Check karna ke admin login hai ya nahi (background me — site is par rukti nahi)
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
@@ -51,19 +72,16 @@ export default function App() {
     return () => unsub();
   }, []);
 
-  // Jab tak check ho raha hai, loading dikhao
-  if (user === undefined) {
-    return <div className="min-h-screen flex items-center justify-center font-bold text-xl">Loading...</div>;
-  }
-
   return (
     <BrowserRouter>
       <ScrollToTop />
       <CartProvider>
+      <Suspense fallback={<PageLoading />}>
       <Routes>
         {/* Customer Store */}
         <Route path="/" element={<Shop />} />
         <Route path="/product/:category/:slug" element={<ProductDetail />} />
+        <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<CartPage />} />
         <Route path="/privacy-policy" element={<PrivacyPolicy />} />
         <Route path="/refund-policy" element={<RefundPolicy />} />
@@ -75,15 +93,16 @@ export default function App() {
         {/* Admin Panel (Protected - sirf login hone par khulega) */}
         <Route
           path="/admin"
-          element={user ? <AdminPanel /> : <Navigate to="/admin/login" />}
+          element={<AdminGuard user={user}><AdminPanel /></AdminGuard>}
         />
         <Route
-  path="/admin/add-product"
-  element={user ? <AddProduct /> : <Navigate to="/admin/login" />}
+          path="/admin/add-product"
+          element={<AdminGuard user={user}><AddProduct /></AdminGuard>}
         />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/admin/messages" element={user ? <AdminMessages /> : <Navigate to="/admin/login" />} />
+        <Route path="/admin/messages" element={<AdminGuard user={user}><AdminMessages /></AdminGuard>} />
       </Routes>
+      </Suspense>
 
       {/* Footer — customer pages par (admin par nahi) */}
       <FooterGate />

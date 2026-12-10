@@ -2,23 +2,30 @@
 @theme {
   --font-sans: "Inter", sans-serif;
   --font-display: "Plus Jakarta Sans", sans-serif;
-  --color-brand: #4c1d95;
+  --color-brand: #4c1d95; /* Deep Violet - primary */
   --color-brand-dark: #2e1065;
   --color-brand-mid: #6d28d9;
   --color-brand-light: #ede9fe;
-  --color-accent: #f59e0b;
+  --color-accent: #f59e0b; /* Amber gold - highlights/badges */
 }
 
 body {
   font-family: "Inter", sans-serif;
   background-color: #faf9fc;
   color: #1e293b;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
   font-family: "Plus Jakarta Sans", sans-serif;
+  letter-spacing: -0.01em;
 }
 
 html {
   scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: #6d28d9;
+  color: #ffffff;
 }
