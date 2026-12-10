@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { getDocs, collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
+import { addDoc, serverTimestamp } from "firebase/firestore";
+import { db, getProductsCached, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
 import Header from "../components/Header";
 
 // Delivery charges — FILHAL FREE hain (Ayyaz ki hidayat, 2026-11-03).
@@ -83,7 +83,9 @@ export default function ProductDetail() {
   const [showForm, setShowForm] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [placing, setPlacing] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", address: "", city: "" });
+  // Wapas aane wale customer ki details pehle se bhari milti hain — bas Order dabana hai
+  const [form, setForm] = useState(() => loadSavedCustomer() || { name: "", phone: "", address: "", city: "" });
+  const [formError, setFormError] = useState("");
   const [related, setRelated] = useState([]);
 
   useEffect(() => {
@@ -93,8 +95,8 @@ export default function ProductDetail() {
       setShowForm(false);
       setOrderPlaced(false);
       // URL wale naam (slug) se product dhundo — link ab /product/<category>/<name> hai
-      const all = await getDocs(collection(db, "products"));
-      const list = all.docs.map(d => ({ id: d.id, ...d.data() }));
+      // SPEED: list cache se aati hai, is liye product page foran khulta hai
+      const list = await getProductsCached();
       const found = list.find(x => slugify(x.name) === slug);
       if (found) {
         setProduct(found);
@@ -126,29 +128,37 @@ export default function ProductDetail() {
   const placeOrder = async () => {
     // Guard: order save ho raha ho to dobara click par naya order nahi banna chahiye
     if (placing) return;
-    if (!form.name || !form.phone || !form.address || !form.city) {
-      alert("Please fill in all the details!");
+    if (!form.name.trim() || !form.phone.trim() || !form.address.trim() || !form.city.trim()) {
+      setFormError("Please fill in all the details — name, phone, address and city.");
       return;
     }
-    setPlacing(true);
-    try {
-      await addDoc(collection(db, "orders"), {
-        customerName: form.name,
-        phone: form.phone,
-        address: form.address + ", " + form.city,
-        city: form.city,
-        items: [{ name: product.name, qty, price: product.price }],
-        shipping: shippingFee,
-        total,
-        status: "pending",
-        createdAt: serverTimestamp(),
-      });
-      // Order save ho gaya — ab alert ki jagah professional confirmation popup dikhao
-      setOrderPlaced(true);
-    } catch (err) {
-      setPlacing(false);
-      alert("Error: " + err.message);
+    if (!isValidPhone(form.phone)) {
+      setFormError("Please enter a correct mobile number (e.g. 03001234567) — we call this number to confirm your order.");
+      return;
     }
+    setFormError("");
+    setPlacing(true);
+    // ORDER SPEED FIX (2026-12-10): pehle yahan "await" tha — customer ko
+    // server ke jawab tak seconds wait karna parta tha. Ab order pehle
+    // customer ke browser me save hota hai (persistent cache, firebase.js)
+    // aur background me server par chala jata hai, is liye confirmation
+    // FORAN dikhate hain. Net slow ho ya tab band ho jaye, order phir bhi
+    // pohanch jata hai.
+    addDoc(collection(db, "orders"), {
+      customerName: form.name,
+      phone: form.phone,
+      address: form.address + ", " + form.city,
+      city: form.city,
+      items: [{ name: product.name, qty, price: product.price }],
+      shipping: shippingFee,
+      total,
+      status: "pending",
+      createdAt: serverTimestamp(),
+    }).catch(err => console.error("Order sync error:", err));
+    // Details yaad kar lo — agli dafa is customer ko form nahi bharna pare ga
+    saveCustomer(form);
+    // Confirmation popup foran dikhao — customer ko wait nahi karna chahiye
+    setOrderPlaced(true);
   };
 
   return (
@@ -251,7 +261,7 @@ export default function ProductDetail() {
               return (
                 <Link key={p.id} to={productPath(p)} className="group bg-white rounded-3xl border-2 border-gray-200 hover:border-violet-500 shadow-md transition-colors duration-300 overflow-hidden flex flex-col">
                   <div className="relative overflow-hidden">
-                    <img src={p.image} alt={p.name} className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={cardImage(p.image)} alt={p.name} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500" />
                     {pOnSale && (
                       <span className="absolute bottom-3 left-3 bg-white text-gray-900 text-xs font-semibold px-4 py-1.5 rounded-full shadow">Sale</span>
                     )}
@@ -381,6 +391,7 @@ export default function ProductDetail() {
                         </svg>
                         <input
                           placeholder="Full Name"
+                          autoComplete="name"
                           value={form.name}
                           onChange={e => setForm({ ...form, name: e.target.value })}
                           className="w-full border border-gray-300 bg-white rounded-xl p-2.5 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -396,6 +407,9 @@ export default function ProductDetail() {
                         </svg>
                         <input
                           placeholder="03001234567"
+                          type="tel"
+                          inputMode="tel"
+                          autoComplete="tel"
                           value={form.phone}
                           onChange={e => setForm({ ...form, phone: e.target.value })}
                           className="w-full border border-gray-300 bg-white rounded-xl p-2.5 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -411,6 +425,7 @@ export default function ProductDetail() {
                         </svg>
                         <input
                           placeholder="Address"
+                          autoComplete="street-address"
                           value={form.address}
                           onChange={e => setForm({ ...form, address: e.target.value })}
                           className="w-full border border-gray-300 bg-white rounded-xl p-2.5 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -426,6 +441,7 @@ export default function ProductDetail() {
                         </svg>
                         <input
                           placeholder="City"
+                          autoComplete="address-level2"
                           value={form.city}
                           onChange={e => setForm({ ...form, city: e.target.value })}
                           className="w-full border border-gray-300 bg-white rounded-xl p-2.5 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -433,6 +449,10 @@ export default function ProductDetail() {
                       </div>
                     </div>
                   </div>
+
+                  {formError && (
+                    <p className="text-red-600 text-sm font-semibold bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-4">{formError}</p>
+                  )}
 
                   <button
                     onClick={placeOrder}

@@ -17,7 +17,7 @@ export default function AdminMessages() {
   }, []);
 
   const deleteMessage = async (id) => {
-    if (window.confirm("Are you sure you want to delete this message? This action cannot be undone.")) {
+    if (window.confirm("Are you sure you want to delete this message?")) {
       await deleteDoc(doc(db, "messages", id));
     }
   };
@@ -34,7 +34,7 @@ export default function AdminMessages() {
 
         {messages.length === 0 && (
           <div className="text-center py-20 bg-white rounded-2xl shadow-sm">
-            <p className="text-gray-500 text-lg">No messages found.</p>
+            <p className="text-gray-500 text-lg">Abhi tak koi message nahi aaya.</p>
           </div>
         )}
 

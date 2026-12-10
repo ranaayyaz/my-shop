@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { collection, getDocs } from "firebase/firestore";
-import { db } from "../firebase";
+import { collection, getDocsFromServer, query, orderBy, limit } from "firebase/firestore";
+import { db, getProductsCached, cardImage } from "../firebase";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import Header from "../components/Header";
@@ -142,9 +142,10 @@ export default function Shop() {
 
   useEffect(() => {
     const fetchProducts = async () => {
-      const snap = await getDocs(collection(db, "products"));
-      setProducts(snap.docs.map(d => {
-        const data = d.data();
+      // SPEED: products cache se aate hain — page dobara khulne par Firestore se
+      // poori list phir download nahi hoti, products foran nazar aate hain
+      const docs = await getProductsCached();
+      setProducts(docs.map(data => {
         let price = Number(data.price);
         let oldPrice = data.oldPrice ? Number(data.oldPrice) : null;
         // Ulti bhari hui prices ko dikhane se pehle khud seedha kar do
@@ -153,7 +154,7 @@ export default function Shop() {
           price = oldPrice;
           oldPrice = temp;
         }
-        return { id: d.id, ...data, price, oldPrice };
+        return { ...data, price, oldPrice };
       }));
     };
     fetchProducts();
@@ -186,7 +187,8 @@ export default function Shop() {
   useEffect(() => {
     (async () => {
       try {
-        const snap = await getDocs(collection(db, "orders"));
+        // getDocsFromServer: hamesha taaza orders — persistent cache purane na de de
+        const snap = await getDocsFromServer(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(30)));
         const nowSec = Date.now() / 1000;
         const list = snap.docs
           .map(d => d.data())
@@ -252,8 +254,10 @@ export default function Shop() {
                   <div className="relative overflow-hidden">
                     <Link to={productPath(p)}>
                       <img
-                        src={p.image}
+                        src={cardImage(p.image)}
                         alt={p.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     </Link>
@@ -337,7 +341,7 @@ export default function Shop() {
         >
           {SLIDES.map((s, idx) => (
             <div key={idx} className="relative w-full shrink-0 h-[380px] md:h-[480px]">
-              <img src={s.image} alt={s.title} className="absolute inset-0 w-full h-full object-cover" />
+              <img src={s.image} alt={s.title} loading={idx === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-violet-950/85 via-violet-950/50 to-transparent"></div>
               <div className="relative max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
                 <span className="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs md:text-sm mb-3">{s.tag}</span>
@@ -437,6 +441,8 @@ export default function Shop() {
                 <img
                   src={c.image}
                   alt={c.name}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-56 md:h-64 object-cover transition duration-500 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-violet-950/80 via-violet-950/20 to-transparent"></div>
@@ -505,7 +511,7 @@ export default function Shop() {
                   </div>
                 </div>
                 <div className="order-1 md:order-2 relative min-h-[260px] md:min-h-[380px]">
-                  <img src={spotlight.image} alt={spotlight.name} className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={cardImage(spotlight.image, 1000)} alt={spotlight.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
                 </div>
               </div>
             </div>

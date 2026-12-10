@@ -4,7 +4,6 @@ import { db } from "../firebase";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 
-
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -26,16 +25,14 @@ export default function Contact() {
         setForm({ name: "", email: "", message: "" });
       }, 3000);
     } catch (error) {
-      alert("Error: " + error.message);
+      alert("Failed to send message: " + error.message);
     }
   };
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans">
       
-      {/* Header */}
       <Header showBack />
-
 
       {/* Contact Content */}
       <div className="max-w-4xl mx-auto px-4 py-16">
@@ -51,21 +48,21 @@ export default function Contact() {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Contact Information</h2>
             <div className="space-y-6">
               <div className="flex items-start gap-4">
-                <div className="bg-violet-50 p-3 rounded-full text-xl">📍</div>
+                <div className="bg-violet-100 p-3 rounded-full text-xl">📍</div>
                 <div>
                   <h3 className="font-bold text-gray-800">Our Location</h3>
                   <p className="text-gray-500 text-sm">Lahore, Pakistan</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
-                <div className="bg-violet-50 p-3 rounded-full text-xl">📞</div>
+                <div className="bg-violet-100 p-3 rounded-full text-xl">📞</div>
                 <div>
                   <h3 className="font-bold text-gray-800">Phone Number</h3>
                   <p className="text-gray-500 text-sm">+92 328 4433025</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
-                <div className="bg-violet-50 p-3 rounded-full text-xl">✉️</div>
+                <div className="bg-violet-100 p-3 rounded-full text-xl">✉️</div>
                 <div>
                   <h3 className="font-bold text-gray-800">Email Address</h3>
                   <p className="text-gray-500 text-sm">support@aurastore.com</p>
@@ -90,7 +87,7 @@ export default function Contact() {
                   required
                   value={form.name}
                   onChange={e => setForm({...form, name: e.target.value})}
-                  className="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900"
+                  className="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600"
                 />
                 <input 
                   type="email" 
@@ -98,7 +95,7 @@ export default function Contact() {
                   required
                   value={form.email}
                   onChange={e => setForm({...form, email: e.target.value})}
-                  className="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900"
+                  className="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600"
                 />
                 <textarea 
                   placeholder="Your Message" 
@@ -106,7 +103,7 @@ export default function Contact() {
                   rows={4}
                   value={form.message}
                   onChange={e => setForm({...form, message: e.target.value})}
-                  className="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-900"
+                  className="w-full border border-gray-200 bg-gray-50 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600"
                 />
                 <button type="submit" className="w-full bg-violet-900 text-white py-3 rounded-xl font-bold hover:bg-violet-800 transition shadow-lg">
                   Send Message

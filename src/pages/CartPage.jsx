@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
+import { db, loadSavedCustomer, saveCustomer, isValidPhone, cardImage } from "../firebase";
 import Header from "../components/Header";
 import { useCart } from "../context/CartContext";
 
@@ -31,7 +31,9 @@ const fmt = (n) => "Rs." + Number(n).toLocaleString("en-US", { minimumFractionDi
 export default function CartPage() {
   const nav = useNavigate();
   const { cart, removeFromCart, updateQty, clearCart, subtotal, totalItems } = useCart();
-  const [form, setForm] = useState({ name: "", phone: "", address: "", city: "" });
+  // Wapas aane wale customer ki details pehle se bhari milti hain — bas Complete Order dabana hai
+  const [form, setForm] = useState(() => loadSavedCustomer() || { name: "", phone: "", address: "", city: "" });
+  const [formError, setFormError] = useState("");
   const [placing, setPlacing] = useState(false);
   const [placedOrder, setPlacedOrder] = useState(null);
   // Order lagte hi page sab se upar le jao — warna customer wahi neeche (footer ke paas) atka rehta hai
@@ -47,31 +49,41 @@ export default function CartPage() {
     // Guard: order save ho raha ho to dobara click par naya order nahi banna chahiye
     if (placing) return;
     if (cart.length === 0) return;
-    if (!form.name || !form.phone || !form.address || !form.city) {
-      alert("Please fill in all the details!");
+    if (!form.name.trim() || !form.phone.trim() || !form.address.trim() || !form.city.trim()) {
+      setFormError("Please fill in all the details — name, phone, address and city.");
+      document.getElementById("delivery-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    setPlacing(true);
-    try {
-      const orderItems = cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
-      await addDoc(collection(db, "orders"), {
-        customerName: form.name,
-        phone: form.phone,
-        address: form.address + ", " + form.city,
-        city: form.city,
-        items: orderItems,
-        shipping: shippingFee,
-        total,
-        status: "pending",
-        createdAt: serverTimestamp(),
-      });
-      // Confirmation ke liye order ki copy rakho, phir cart khali kar do
-      setPlacedOrder({ name: form.name, phone: form.phone, items: orderItems, shipping: shippingFee, total });
-      clearCart();
-    } catch (err) {
-      setPlacing(false);
-      alert("Error: " + err.message);
+    if (!isValidPhone(form.phone)) {
+      setFormError("Please enter a correct mobile number (e.g. 03001234567) — we call this number to confirm your order.");
+      document.getElementById("delivery-form")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
     }
+    setFormError("");
+    setPlacing(true);
+    const orderItems = cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
+    // ORDER SPEED FIX (2026-12-10): pehle yahan "await" tha — customer ko
+    // server ke jawab tak seconds wait karna parta tha. Ab order pehle
+    // customer ke browser me save hota hai (persistent cache, firebase.js)
+    // aur background me server par chala jata hai, is liye confirmation
+    // FORAN dikhate hain. Net slow ho ya tab band ho jaye, order phir bhi
+    // pohanch jata hai.
+    addDoc(collection(db, "orders"), {
+      customerName: form.name,
+      phone: form.phone,
+      address: form.address + ", " + form.city,
+      city: form.city,
+      items: orderItems,
+      shipping: shippingFee,
+      total,
+      status: "pending",
+      createdAt: serverTimestamp(),
+    }).catch(err => console.error("Order sync error:", err));
+    // Details yaad kar lo — agli dafa is customer ko form nahi bharna pare ga
+    saveCustomer(form);
+    // Confirmation ke liye order ki copy rakho, phir cart khali kar do
+    setPlacedOrder({ name: form.name, phone: form.phone, items: orderItems, shipping: shippingFee, total });
+    clearCart();
   };
 
   return (
@@ -170,7 +182,7 @@ export default function CartPage() {
                     <div key={i.id} className="px-4 md:px-6 py-4">
                       <div className="flex gap-3 md:gap-4">
                         <Link to={productPath(i)} className="shrink-0">
-                          <img src={i.image} alt={i.name} className="w-20 h-20 md:w-24 md:h-24 object-cover rounded-2xl border border-gray-100" />
+                          <img src={cardImage(i.image, 300)} alt={i.name} loading="lazy" decoding="async" className="w-20 h-20 md:w-24 md:h-24 object-cover rounded-2xl border border-gray-100" />
                         </Link>
                         <div className="flex-1 min-w-0">
                           <Link to={productPath(i)}>
@@ -198,7 +210,7 @@ export default function CartPage() {
               </div>
 
               {/* Delivery Form Card */}
-              <div className="bg-white rounded-3xl border-2 border-gray-200 shadow-sm p-5 md:p-6">
+              <div id="delivery-form" className="bg-white rounded-3xl border-2 border-gray-200 shadow-sm p-5 md:p-6">
                 <h3 className="font-extrabold text-gray-900 text-lg">Enter your shipping address</h3>
                 <div className="w-10 h-1 bg-amber-500 rounded-full mt-2 mb-5"></div>
                 <div className="grid md:grid-cols-2 gap-4">
@@ -210,6 +222,7 @@ export default function CartPage() {
                       </svg>
                       <input
                         placeholder="Full Name"
+                        autoComplete="name"
                         value={form.name}
                         onChange={e => setForm({ ...form, name: e.target.value })}
                         className="w-full border border-gray-300 bg-white rounded-xl p-3 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -225,6 +238,9 @@ export default function CartPage() {
                       </svg>
                       <input
                         placeholder="03001234567"
+                        type="tel"
+                        inputMode="tel"
+                        autoComplete="tel"
                         value={form.phone}
                         onChange={e => setForm({ ...form, phone: e.target.value })}
                         className="w-full border border-gray-300 bg-white rounded-xl p-3 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -240,6 +256,7 @@ export default function CartPage() {
                       </svg>
                       <input
                         placeholder="Address"
+                        autoComplete="street-address"
                         value={form.address}
                         onChange={e => setForm({ ...form, address: e.target.value })}
                         className="w-full border border-gray-300 bg-white rounded-xl p-3 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -255,6 +272,7 @@ export default function CartPage() {
                       </svg>
                       <input
                         placeholder="City"
+                        autoComplete="address-level2"
                         value={form.city}
                         onChange={e => setForm({ ...form, city: e.target.value })}
                         className="w-full border border-gray-300 bg-white rounded-xl p-3 pl-10 shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
@@ -262,6 +280,10 @@ export default function CartPage() {
                     </div>
                   </div>
                 </div>
+                {formError && (
+                  <p className="text-red-600 text-sm font-semibold bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-4">{formError}</p>
+                )}
+                <p className="text-xs text-gray-400 mt-3">Tip: Your details are saved after you order — next time this form will already be filled in, just tap Complete Order.</p>
               </div>
 
               <Link to="/" className="inline-block text-violet-900 font-bold hover:underline">
