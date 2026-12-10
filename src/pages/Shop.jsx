@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { collection, getDocsFromServer, query, orderBy, limit } from "firebase/firestore";
-import { db, getProductsCached, cardImage } from "../firebase";
+import { db, getProductsCached, onProductsUpdated, cardImage } from "../firebase";
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import Header from "../components/Header";
@@ -141,10 +141,7 @@ export default function Shop() {
   const buyNow = (p) => { addToCart(p); navigate("/cart"); };
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      // SPEED: products cache se aate hain — page dobara khulne par Firestore se
-      // poori list phir download nahi hoti, products foran nazar aate hain
-      const docs = await getProductsCached();
+    const applyProducts = (docs) => {
       setProducts(docs.map(data => {
         let price = Number(data.price);
         let oldPrice = data.oldPrice ? Number(data.oldPrice) : null;
@@ -157,7 +154,10 @@ export default function Shop() {
         return { ...data, price, oldPrice };
       }));
     };
-    fetchProducts();
+    // SPEED: products pehle cache se foran nazar aate hain, phir peeche se
+    // fresh list aa kar screen khud update ho jati hai (price/sale foran)
+    getProductsCached().then(applyProducts);
+    return onProductsUpdated(applyProducts);
   }, []);
 
   // Banner carousel — har 5 second mein khud agli slide, hover par ruk jata hai
@@ -262,12 +262,12 @@ export default function Shop() {
                       />
                     </Link>
                     {onSale && (
-                      <span className="absolute top-3 left-3 bg-amber-500 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">
+                      <span className="absolute top-3 left-3 bg-amber-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow-lg ring-2 ring-white">
                         -{discount}% OFF
                       </span>
                     )}
                     {onSale && (
-                      <span className="absolute top-3 right-3 bg-white text-gray-900 text-xs font-semibold px-4 py-1.5 rounded-full shadow">
+                      <span className="absolute top-3 right-3 bg-red-600 text-white text-sm font-extrabold uppercase tracking-wide px-4 py-1.5 rounded-full shadow-lg ring-2 ring-white">
                         Sale
                       </span>
                     )}

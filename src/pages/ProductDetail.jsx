@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { addDoc, serverTimestamp } from "firebase/firestore";
-import { db, getProductsCached, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
+import { db, getProductsCached, onProductsUpdated, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
 import Header from "../components/Header";
 
 // Delivery charges — FILHAL FREE hain (Ayyaz ki hidayat, 2026-11-03).
@@ -89,14 +89,14 @@ export default function ProductDetail() {
   const [related, setRelated] = useState([]);
 
   useEffect(() => {
-    const fetchProduct = async () => {
-      setLoading(true);
-      setQty(1);
-      setShowForm(false);
-      setOrderPlaced(false);
-      // URL wale naam (slug) se product dhundo — link ab /product/<category>/<name> hai
-      // SPEED: list cache se aati hai, is liye product page foran khulta hai
-      const list = await getProductsCached();
+    setLoading(true);
+    setQty(1);
+    setShowForm(false);
+    setOrderPlaced(false);
+    // URL wale naam (slug) se product dhundo — link ab /product/<category>/<name> hai
+    // SPEED: list pehle cache se foran aati hai, phir peeche se fresh list
+    // aa kar price/sale khud update ho jata hai
+    const applyList = (list) => {
       const found = list.find(x => slugify(x.name) === slug);
       if (found) {
         setProduct(found);
@@ -105,7 +105,8 @@ export default function ProductDetail() {
       }
       setLoading(false);
     };
-    fetchProduct();
+    getProductsCached().then(applyList);
+    return onProductsUpdated(applyList);
   }, [slug]);
 
   if (loading) {
@@ -263,7 +264,7 @@ export default function ProductDetail() {
                   <div className="relative overflow-hidden">
                     <img src={cardImage(p.image)} alt={p.name} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-contain bg-white group-hover:scale-105 transition-transform duration-500" />
                     {pOnSale && (
-                      <span className="absolute bottom-3 left-3 bg-white text-gray-900 text-xs font-semibold px-4 py-1.5 rounded-full shadow">Sale</span>
+                      <span className="absolute top-3 right-3 bg-red-600 text-white text-sm font-extrabold uppercase tracking-wide px-4 py-1.5 rounded-full shadow-lg ring-2 ring-white">Sale</span>
                     )}
                   </div>
                   <div className="p-4">
