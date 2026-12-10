@@ -36,17 +36,26 @@ export const auth = getAuth(app);
 // NOTE: Firebase Storage hata diya hai — photos Cloudinary par hain, storage ka code
 // har customer ke liye fazool load hota tha (site slow hoti thi).
 
-// ---------- Products Cache (SPEED) ----------
-// Pehle har page poori products list Firestore se dobara download karta tha —
-// is liye site dair se khulti thi. Ab pehli dafa list lao, phir 5 minute tak
-// memory + sessionStorage se do: page badlo ya wapas ao, products foran nazar aate hain.
+// ---------- Products Cache (SPEED + FORAN UPDATE) ----------
+// Page foran khulne ke liye products pehle cache se dikhate hain, lekin
+// peeche (background me) server se fresh list la kar screen khud update
+// kar dete hain. Is se site tez bhi rehti hai aur admin ki price/sale
+// wali tabdeeli ~1 second me nazar aa jati hai — 5 minute wala wait khatam
+// (2026-12-10: Ayyaz ki shikayat ke update bohat late hota hai).
 let productsCache = null;
 let productsCacheTime = 0;
-const PRODUCTS_TTL = 5 * 60 * 1000; // 5 minute
+let refreshing = null;
+const REFRESH_GAP = 15 * 1000; // background refresh zyada se zyada har 15 second me
+const productListeners = new Set();
+
+// Pages is se fresh list milte hi apni screen update kar lete hain
+export function onProductsUpdated(cb) {
+  productListeners.add(cb);
+  return () => productListeners.delete(cb);
+}
 
 // Jab admin product add/edit/delete kare to cache foran saaf kar do —
-// warna home page 5 minute tak purani price/sale dikhata rehta hai
-// (2026-12-10: Knee Warmer ki sale edit me ON thi, home par nazar nahi ayi)
+// agli dafa list seedha server se fresh ayegi
 export function clearProductsCache() {
   productsCache = null;
   productsCacheTime = 0;
@@ -55,34 +64,53 @@ export function clearProductsCache() {
   } catch (e) { /* ignore */ }
 }
 
-export async function getProductsCached(force = false) {
-  const now = Date.now();
-  if (!force && productsCache && now - productsCacheTime < PRODUCTS_TTL) {
-    return productsCache;
-  }
-  if (!force) {
-    try {
-      const raw = sessionStorage.getItem("aura_products");
-      if (raw) {
-        const saved = JSON.parse(raw);
-        if (saved && Array.isArray(saved.list) && now - saved.time < PRODUCTS_TTL) {
-          productsCache = saved.list;
-          productsCacheTime = saved.time;
-          return productsCache;
-        }
-      }
-    } catch (e) { /* sessionStorage band ho to ignore kar do */ }
-  }
-  // getDocsFromServer: hamesha server se fresh list lao — persistent cache
-  // kabhi purani products list na de de (nayi product foran nazar aani chahiye)
-  const snap = await getDocsFromServer(collection(db, "products"));
-  const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+function saveProductsCache(list) {
   productsCache = list;
   productsCacheTime = Date.now();
   try {
     sessionStorage.setItem("aura_products", JSON.stringify({ time: productsCacheTime, list }));
   } catch (e) { /* ignore */ }
+}
+
+async function fetchFreshProducts() {
+  // getDocsFromServer: hamesha server se fresh list — persistent cache
+  // kabhi purani products list na de de
+  const snap = await getDocsFromServer(collection(db, "products"));
+  const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  saveProductsCache(list);
+  productListeners.forEach(cb => { try { cb(list); } catch (e) { /* ignore */ } });
   return list;
+}
+
+function refreshInBackground() {
+  if (refreshing) return;
+  if (Date.now() - productsCacheTime < REFRESH_GAP) return;
+  refreshing = fetchFreshProducts()
+    .catch(() => { /* net slow ho to purani list hi chalti rahe gi */ })
+    .finally(() => { refreshing = null; });
+}
+
+export async function getProductsCached(force = false) {
+  if (force) return fetchFreshProducts();
+  if (productsCache) {
+    refreshInBackground();
+    return productsCache;
+  }
+  // Pichli dafa ki list foran de do (page foran khule), peeche se fresh
+  // list la kar screen khud update ho jayegi
+  try {
+    const raw = sessionStorage.getItem("aura_products");
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && Array.isArray(saved.list) && saved.list.length) {
+        productsCache = saved.list;
+        productsCacheTime = saved.time || 0;
+        refreshInBackground();
+        return productsCache;
+      }
+    }
+  } catch (e) { /* sessionStorage band ho to ignore kar do */ }
+  return fetchFreshProducts();
 }
 
 // ---------- Card Image Chhota Karna (SPEED) ----------
