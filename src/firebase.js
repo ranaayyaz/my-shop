@@ -44,6 +44,17 @@ let productsCache = null;
 let productsCacheTime = 0;
 const PRODUCTS_TTL = 5 * 60 * 1000; // 5 minute
 
+// Jab admin product add/edit/delete kare to cache foran saaf kar do —
+// warna home page 5 minute tak purani price/sale dikhata rehta hai
+// (2026-12-10: Knee Warmer ki sale edit me ON thi, home par nazar nahi ayi)
+export function clearProductsCache() {
+  productsCache = null;
+  productsCacheTime = 0;
+  try {
+    sessionStorage.removeItem("aura_products");
+  } catch (e) { /* ignore */ }
+}
+
 export async function getProductsCached(force = false) {
   const now = Date.now();
   if (!force && productsCache && now - productsCacheTime < PRODUCTS_TTL) {
