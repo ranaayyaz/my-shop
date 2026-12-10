@@ -258,7 +258,7 @@ export default function Shop() {
                         alt={p.name}
                         loading="lazy"
                         decoding="async"
-                        className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500"
+                        className="w-full aspect-[4/3] object-contain bg-white group-hover:scale-105 transition-transform duration-500"
                       />
                     </Link>
                     {onSale && (

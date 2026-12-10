@@ -173,7 +173,7 @@ export default function ProductDetail() {
             <img
               src={product.image}
               alt={product.name}
-              className="w-full h-80 md:h-[450px] object-cover rounded-3xl shadow-xl"
+              className="w-full h-80 md:h-[450px] object-contain bg-white rounded-3xl shadow-xl"
             />
           </div>
 
@@ -261,7 +261,7 @@ export default function ProductDetail() {
               return (
                 <Link key={p.id} to={productPath(p)} className="group bg-white rounded-3xl border-2 border-gray-200 hover:border-violet-500 shadow-md transition-colors duration-300 overflow-hidden flex flex-col">
                   <div className="relative overflow-hidden">
-                    <img src={cardImage(p.image)} alt={p.name} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover group-hover:scale-105 transition-transform duration-500" />
+                    <img src={cardImage(p.image)} alt={p.name} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-contain bg-white group-hover:scale-105 transition-transform duration-500" />
                     {pOnSale && (
                       <span className="absolute bottom-3 left-3 bg-white text-gray-900 text-xs font-semibold px-4 py-1.5 rounded-full shadow">Sale</span>
                     )}
