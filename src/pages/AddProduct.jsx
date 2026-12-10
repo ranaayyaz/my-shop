@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
+import { db, clearProductsCache } from "../firebase";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function AddProduct() {
@@ -143,6 +143,8 @@ export default function AddProduct() {
         await addDoc(collection(db, "products"), { ...productData, createdAt: serverTimestamp() });
         alert("Product added successfully!");
       }
+      // Cache saaf kar do taake home page par nayi price/sale foran nazar aye
+      clearProductsCache();
       nav("/admin");
     } catch (err) {
       alert("Error: " + err.message);

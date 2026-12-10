@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
-import { db, auth } from "../firebase";
+import { db, auth, clearProductsCache } from "../firebase";
 import { useNavigate, Link } from "react-router-dom";
 import { signOut } from "firebase/auth";
 
@@ -42,6 +42,8 @@ export default function AdminPanel() {
   const deleteProduct = async (id) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
       await deleteDoc(doc(db, "products", id));
+      // Cache saaf kar do taake home page se product foran ghayab ho jaye
+      clearProductsCache();
     }
   };
 
