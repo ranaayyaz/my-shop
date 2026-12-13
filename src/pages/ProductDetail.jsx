@@ -166,8 +166,8 @@ export default function ProductDetail() {
     // Details yaad kar lo — agli dafa is customer ko form nahi bharna pare ga
     saveCustomer(form);
     // TikTok Pixel: order ho gaya — TikTok ko khabar (ad ka result yahi hai)
+    // COD store: order placed ≠ payment received, so only PlaceAnOrder fires.
     trackTikTokEvent("PlaceAnOrder", productEventParams(product, qty));
-    trackTikTokEvent("CompletePayment", productEventParams(product, qty));
     // Confirmation popup foran dikhao — customer ko wait nahi karna chahiye
     setOrderPlaced(true);
   };

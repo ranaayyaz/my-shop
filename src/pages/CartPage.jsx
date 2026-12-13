@@ -92,8 +92,8 @@ export default function CartPage() {
       value: total,
       currency: "PKR",
     };
+    // COD store: order placed ≠ payment received, so only PlaceAnOrder fires.
     trackTikTokEvent("PlaceAnOrder", orderParams);
-    trackTikTokEvent("CompletePayment", orderParams);
     // Confirmation ke liye order ki copy rakho, phir cart khali kar do
     setPlacedOrder({ name: form.name, phone: form.phone, items: orderItems, shipping: shippingFee, total });
     clearCart();
