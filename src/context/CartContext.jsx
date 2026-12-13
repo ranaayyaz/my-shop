@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { trackTikTokEvent, productEventParams } from "../tiktokPixel";
 
 const CartContext = createContext();
 
@@ -19,6 +20,8 @@ export function CartProvider({ children }) {
   }, [cart]);
 
   const addToCart = (p) => {
+    // TikTok Pixel: cart me dalne ki khabar TikTok ko
+    trackTikTokEvent("AddToCart", productEventParams(p));
     setCart(prev => {
       const exists = prev.find(i => i.id === p.id);
       if (exists) return prev.map(i => i.id === p.id ? { ...i, qty: i.qty + 1 } : i);
