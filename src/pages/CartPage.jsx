@@ -356,7 +356,7 @@ export default function CartPage() {
 
           {/* Mobile sticky order bar — Complete Order ka button hamesha ungli ke neeche rahe,
               customer ko neeche tak scroll na karna pare (sirf mobile par, desktop par card wala button hai) */}
-          <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_24px_rgba(0,0,0,0.10)] px-4 py-3 pr-24">
+          <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-white/95 backdrop-blur border-t border-gray-200 shadow-[0_-4px_24px_rgba(0,0,0,0.10)] px-4 py-3">
             <div className="flex items-center gap-3">
               <div className="shrink-0">
                 <p className="text-[11px] text-gray-500 leading-tight">Total</p>
