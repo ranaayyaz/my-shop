@@ -261,11 +261,6 @@ export default function Shop() {
                         className="w-full aspect-[4/3] object-contain bg-white group-hover:scale-105 transition-transform duration-500"
                       />
                     </Link>
-                    {onSale && (
-                      <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide px-3 py-1.5 rounded-full shadow-lg ring-2 ring-white">
-                        -{discount}% OFF
-                      </span>
-                    )}
                   </div>
                   <div className="p-4 flex flex-col flex-grow">
                     {p.category && (
