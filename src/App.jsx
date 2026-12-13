@@ -8,6 +8,19 @@ import CartPage from "./pages/CartPage";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import { CartProvider } from "./context/CartContext";
+import { initTikTokPixel, trackTikTokPageView } from "./tiktokPixel";
+
+// TikTok Pixel: har customer page khulne par TikTok ko khabar jati hai
+// (admin pages par nahi). Pixel ID set na ho to ye kuch nahi karta.
+function TikTokPixelTracker() {
+  const location = useLocation();
+  useEffect(() => {
+    if (location.pathname.startsWith("/admin")) return;
+    initTikTokPixel();
+    trackTikTokPageView();
+  }, [location.pathname]);
+  return null;
+}
 
 // SPEED: Admin aur baqi secondary pages ab alag chhote hisso (chunks) me load hote hain —
 // customer ko sirf Shop / Product / Cart ka code download karna parta hai,
@@ -75,6 +88,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <TikTokPixelTracker />
       <CartProvider>
       <Suspense fallback={<PageLoading />}>
       <Routes>
