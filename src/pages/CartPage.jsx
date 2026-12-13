@@ -4,6 +4,7 @@ import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db, loadSavedCustomer, saveCustomer, isValidPhone, cardImage } from "../firebase";
 import Header from "../components/Header";
 import { useCart } from "../context/CartContext";
+import { trackTikTokEvent } from "../tiktokPixel";
 
 // Delivery charges — FILHAL FREE hain (Ayyaz ki hidayat, 2026-11-03).
 // Kabhi charges lagane hon to sirf yahan 250 kar dein.
@@ -81,6 +82,18 @@ export default function CartPage() {
     }).catch(err => console.error("Order sync error:", err));
     // Details yaad kar lo — agli dafa is customer ko form nahi bharna pare ga
     saveCustomer(form);
+    // TikTok Pixel: order ho gaya — TikTok ko khabar (ad ka result yahi hai)
+    const orderParams = {
+      contents: cart.map(i => ({
+        content_id: String(i.id || i.name),
+        content_type: "product",
+        content_name: i.name,
+      })),
+      value: total,
+      currency: "PKR",
+    };
+    trackTikTokEvent("PlaceAnOrder", orderParams);
+    trackTikTokEvent("CompletePayment", orderParams);
     // Confirmation ke liye order ki copy rakho, phir cart khali kar do
     setPlacedOrder({ name: form.name, phone: form.phone, items: orderItems, shipping: shippingFee, total });
     clearCart();

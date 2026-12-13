@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { addDoc, serverTimestamp } from "firebase/firestore";
 import { db, getProductsCached, onProductsUpdated, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
+import { trackTikTokEvent, productEventParams } from "../tiktokPixel";
 import Header from "../components/Header";
 
 // Delivery charges — FILHAL FREE hain (Ayyaz ki hidayat, 2026-11-03).
@@ -109,6 +110,12 @@ export default function ProductDetail() {
     return onProductsUpdated(applyList);
   }, [slug]);
 
+  // TikTok Pixel: product dekhne ki khabar TikTok ko (har product par aik dafa)
+  useEffect(() => {
+    if (product) trackTikTokEvent("ViewContent", productEventParams(product));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center font-bold text-xl">Loading...</div>;
   }
@@ -158,6 +165,9 @@ export default function ProductDetail() {
     }).catch(err => console.error("Order sync error:", err));
     // Details yaad kar lo — agli dafa is customer ko form nahi bharna pare ga
     saveCustomer(form);
+    // TikTok Pixel: order ho gaya — TikTok ko khabar (ad ka result yahi hai)
+    trackTikTokEvent("PlaceAnOrder", productEventParams(product, qty));
+    trackTikTokEvent("CompletePayment", productEventParams(product, qty));
     // Confirmation popup foran dikhao — customer ko wait nahi karna chahiye
     setOrderPlaced(true);
   };
