@@ -280,9 +280,11 @@ export default function ProductDetail() {
                   <div className="p-4">
                     {p.category && <span className="text-[11px] font-bold tracking-wider uppercase text-violet-600">{p.category}</span>}
                     <h3 className="font-semibold text-gray-900 text-sm md:text-base leading-snug mt-1 line-clamp-2 min-h-10 md:min-h-12">{p.name}</h3>
-                    <div className="mt-2">
-                      <p className={`text-xs text-gray-400 line-through h-4 ${pOnSale ? "" : "invisible"}`}>{pOnSale ? `Rs ${p.oldPrice}` : "Rs 0"}</p>
+                    <div className="mt-2 flex items-baseline gap-2 flex-wrap">
                       <p className="font-extrabold text-violet-900 text-base md:text-lg leading-tight">Rs {p.price}</p>
+                      {pOnSale && (
+                        <p className="text-xs text-gray-400 line-through">Rs {p.oldPrice}</p>
+                      )}
                     </div>
                   </div>
                 </Link>

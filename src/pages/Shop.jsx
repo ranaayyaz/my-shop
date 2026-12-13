@@ -262,13 +262,8 @@ export default function Shop() {
                       />
                     </Link>
                     {onSale && (
-                      <span className="absolute top-3 left-3 bg-amber-500 text-white text-xs font-extrabold px-3 py-1.5 rounded-full shadow-lg ring-2 ring-white">
+                      <span className="absolute top-3 left-3 bg-red-600 text-white text-xs font-extrabold uppercase tracking-wide px-3 py-1.5 rounded-full shadow-lg ring-2 ring-white">
                         -{discount}% OFF
-                      </span>
-                    )}
-                    {onSale && (
-                      <span className="absolute top-3 right-3 bg-red-600 text-white text-sm font-extrabold uppercase tracking-wide px-4 py-1.5 rounded-full shadow-lg ring-2 ring-white">
-                        Sale
                       </span>
                     )}
                   </div>
@@ -288,9 +283,11 @@ export default function Shop() {
                       ))}
                       <span className="text-xs font-bold text-gray-700 ml-1.5">5.0</span>
                     </div>
-                    <div className="mt-auto pt-2">
-                      <p className={`text-xs text-gray-400 line-through h-4 ${onSale ? "" : "invisible"}`}>{onSale ? `Rs ${p.oldPrice}` : "Rs 0"}</p>
+                    <div className="mt-auto pt-2 flex items-baseline gap-2 flex-wrap">
                       <p className="font-extrabold text-violet-900 text-base md:text-lg leading-tight">Rs {p.price}</p>
+                      {onSale && (
+                        <p className="text-xs text-gray-400 line-through">Rs {p.oldPrice}</p>
+                      )}
                     </div>
                     {/* Order buttons — ab image ke upar nahi, card ke neeche saaf patti me.
                         Mobile par Buy Now pehle (upar), Add to Cart neeche; baray screen par dono sath sath. */}
