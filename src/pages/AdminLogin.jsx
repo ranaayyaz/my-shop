@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 
@@ -7,7 +7,23 @@ export default function AdminLogin() {
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
   const [error, setError] = useState("");
+  const [msg, setMsg] = useState("");
   const nav = useNavigate();
+
+  const forgotPassword = async () => {
+    setError("");
+    setMsg("");
+    if (!email) {
+      setError("Pehle upar apna email likho, phir Forgot password dabao.");
+      return;
+    }
+    try {
+      await sendPasswordResetEmail(auth, email);
+      setMsg("Password reset link tumhare email par bhej diya hai. Email khol kar naya password laga lo.");
+    } catch (err) {
+      setError("Reset link nahi bheja ja saka. Email check karke dobara try karo.");
+    }
+  };
 
   const login = async (e) => {
     e.preventDefault();
@@ -39,6 +55,7 @@ export default function AdminLogin() {
         </div>
         
         {error && <p className="text-red-500 text-sm mb-4 text-center bg-red-50 p-2 rounded">{error}</p>}
+        {msg && <p className="text-green-700 text-sm mb-4 text-center bg-green-50 p-2 rounded">{msg}</p>}
         
         <form onSubmit={login} className="space-y-4">
           <div>
@@ -62,6 +79,15 @@ export default function AdminLogin() {
               className="w-full border border-gray-300 p-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-violet-600"
               required
             />
+          </div>
+          <div className="text-right">
+            <button
+              type="button"
+              onClick={forgotPassword}
+              className="text-sm font-semibold text-violet-700 hover:text-violet-900 underline"
+            >
+              Forgot password?
+            </button>
           </div>
           <button
             type="submit"
