@@ -42,7 +42,9 @@ function PageLoading() {
 // Footer sirf customer pages par — admin pages (/admin...) par nahi
 function FooterGate() {
   const location = useLocation();
-  if (location.pathname.startsWith("/admin")) return null;
+  // Footer admin pages aur cart/order page par nahi — order page saaf, aik hi page,
+  // customer confuse na ho, Complete Order button hamesha nazar aye
+  if (location.pathname.startsWith("/admin") || location.pathname === "/cart") return null;
   return <Footer />;
 }
 
