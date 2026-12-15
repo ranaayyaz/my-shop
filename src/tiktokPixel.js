@@ -58,6 +58,9 @@ export function trackTikTokEvent(event, params = {}) {
 // Product wale events ke liye aik hi format
 export function productEventParams(p, qty = 1) {
   return {
+    // content_id upar bhi — TikTok diagnostics isi field ko check karta hai
+    content_id: String(p.id || p.name),
+    content_type: "product",
     contents: [
       {
         content_id: String(p.id || p.name),
