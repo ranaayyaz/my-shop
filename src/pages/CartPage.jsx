@@ -43,6 +43,24 @@ export default function CartPage() {
     if (placedOrder) window.scrollTo(0, 0);
   }, [placedOrder]);
 
+  // TikTok Pixel: customer order page par aya — InitiateCheckout
+  useEffect(() => {
+    if (cart.length > 0) {
+      trackTikTokEvent("InitiateCheckout", {
+        content_id: String(cart[0].id || cart[0].name),
+        content_type: "product",
+        contents: cart.map(i => ({
+          content_id: String(i.id || i.name),
+          content_type: "product",
+          content_name: i.name,
+        })),
+        value: subtotal,
+        currency: "PKR",
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const shippingFee = cart.length === 0 ? 0 : subtotal >= FREE_LIMIT ? 0 : SHIPPING;
   const total = subtotal + shippingFee;
 
@@ -84,6 +102,8 @@ export default function CartPage() {
     saveCustomer(form);
     // TikTok Pixel: order ho gaya — TikTok ko khabar (ad ka result yahi hai)
     const orderParams = {
+      content_id: String(cart[0]?.id || cart[0]?.name || ""),
+      content_type: "product",
       contents: cart.map(i => ({
         content_id: String(i.id || i.name),
         content_type: "product",
