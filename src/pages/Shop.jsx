@@ -250,27 +250,27 @@ export default function Shop() {
               const onSale = p.oldPrice && Number(p.oldPrice) > Number(p.price);
               const discount = onSale ? Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100) : 0;
               return (
-                <div key={p.id} className="group bg-white rounded-[1.75rem] p-2 ring-1 ring-violet-100 border border-violet-50 shadow-[0_2px_18px_rgba(76,29,149,0.08)] hover:ring-violet-200 hover:shadow-[0_16px_40px_rgba(76,29,149,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                  <div className="relative overflow-hidden rounded-[1.35rem] bg-[#f7f5ff]">
+                <div key={p.id} className="group bg-white rounded-[1.25rem] overflow-hidden ring-1 ring-violet-100 border border-violet-50 shadow-[0_2px_18px_rgba(76,29,149,0.08)] hover:ring-violet-200 hover:shadow-[0_16px_40px_rgba(76,29,149,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                  <div className="relative overflow-hidden bg-white">
                     <Link to={productPath(p)}>
                       <img
                         src={cardImage(p.image)}
                         alt={p.name}
                         loading="lazy"
                         decoding="async"
-                        className="w-full aspect-square object-contain bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                        className="w-full aspect-square object-cover bg-white group-hover:scale-[1.04] transition-transform duration-500"
                       />
                     </Link>
                   </div>
-                  <div className="px-2.5 pt-3 pb-2 flex flex-col flex-grow">
+                  <div className="px-3 pt-2.5 pb-3 flex flex-col flex-grow">
                     {p.category && (
                       <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-gray-400">{p.category}</span>
                     )}
                     <Link to={productPath(p)}>
-                      <h3 className="font-medium text-gray-800 text-sm leading-snug mt-1 line-clamp-2 min-h-10 hover:text-violet-900">{p.name}</h3>
+                      <h3 className="font-medium text-gray-800 text-sm leading-snug mt-1 line-clamp-2 hover:text-violet-900">{p.name}</h3>
                     </Link>
                     {/* Rating — 5 yellow stars + 5.0 (design placeholder) */}
-                    <div className="flex items-center gap-0.5 mt-1.5">
+                    <div className="flex items-center gap-0.5 mt-1">
                       {[...Array(5)].map((_, i) => (
                         <svg key={i} xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5 text-amber-400" viewBox="0 0 20 20" fill="currentColor">
                           <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118L2.05 10.1c-.783-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
@@ -278,7 +278,7 @@ export default function Shop() {
                       ))}
                       <span className="text-xs font-bold text-gray-700 ml-1.5">5.0</span>
                     </div>
-                    <div className="mt-auto pt-2 flex items-baseline gap-2 flex-wrap">
+                    <div className="mt-auto pt-1.5 flex items-baseline gap-2 flex-wrap">
                       <p className="font-bold text-gray-900 text-base md:text-lg leading-tight">Rs {p.price}</p>
                       {onSale && (
                         <p className="text-xs text-gray-400 line-through">Rs {p.oldPrice}</p>
@@ -286,7 +286,7 @@ export default function Shop() {
                     </div>
                     {/* Order buttons — ab image ke upar nahi, card ke neeche saaf patti me.
                         Mobile par Buy Now pehle (upar), Add to Cart neeche; baray screen par dono sath sath. */}
-                    <div className="mt-3 flex gap-2">
+                    <div className="mt-2 flex gap-2">
                       <button
                         onClick={() => addToCart(p)}
                         aria-label="Add to Cart" title="Add to Cart" className="order-2 w-11 shrink-0 bg-[#f3f0ff] text-violet-900 py-2.5 rounded-full hover:bg-violet-100 transition flex items-center justify-center"
