@@ -250,7 +250,7 @@ export default function Shop() {
               const onSale = p.oldPrice && Number(p.oldPrice) > Number(p.price);
               const discount = onSale ? Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100) : 0;
               return (
-                <div key={p.id} className="group bg-white rounded-[1.75rem] p-2 ring-1 ring-gray-100 shadow-[0_2px_16px_rgba(76,29,149,0.06)] hover:shadow-[0_16px_40px_rgba(76,29,149,0.14)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                <div key={p.id} className="group bg-white rounded-[1.75rem] p-2 ring-1 ring-violet-100 border border-violet-50 shadow-[0_2px_18px_rgba(76,29,149,0.08)] hover:ring-violet-200 hover:shadow-[0_16px_40px_rgba(76,29,149,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
                   <div className="relative overflow-hidden rounded-[1.35rem] bg-[#f7f5ff]">
                     <Link to={productPath(p)}>
                       <img
@@ -384,35 +384,14 @@ export default function Shop() {
         </div>
       </section>
 
-      {/* On Sale Section */}
-      {(!searchTerm && products.length >= 5 && saleProducts.length > 0) && (
-        <section>
-          <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
-            <div className="mb-6">
-              <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Limited Deals</span>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">On Sale</h2>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {saleProducts.map(renderCard)}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* New Arrivals Section */}
-      {(!searchTerm && products.length >= 5) && (
-        <section>
-          <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
-            <div className="mb-6">
-              <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Just Landed</span>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">New Arrivals</h2>
-            </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {newArrivals.map(renderCard)}
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Trust strip — customer ko pehli nazar mein bharosa */}
+      <section className="border-b border-violet-50 bg-[#faf9ff]">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[13px] font-medium text-gray-600">
+          <span>🚚 FREE Delivery in Pakistan</span>
+          <span>💵 Cash on Delivery</span>
+          <span>🕐 Open 24 Hours</span>
+        </div>
+      </section>
 
       {/* Categories Section — card par click = usi category ke products */}
       <section>
@@ -447,6 +426,36 @@ export default function Shop() {
           </div>
         </div>
       </section>
+
+      {/* On Sale Section */}
+      {(!searchTerm && products.length >= 5 && saleProducts.length > 0) && (
+        <section>
+          <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
+            <div className="mb-6">
+              <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Limited Deals</span>
+              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">On Sale</h2>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {saleProducts.map(renderCard)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* New Arrivals Section */}
+      {(!searchTerm && products.length >= 5) && (
+        <section>
+          <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
+            <div className="mb-6">
+              <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Just Landed</span>
+              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">New Arrivals</h2>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+              {newArrivals.map(renderCard)}
+            </div>
+          </div>
+        </section>
+      )}
 
            {/* Products Section */}
       <section id="products">
