@@ -258,11 +258,11 @@ export default function Shop() {
                         alt={p.name}
                         loading="lazy"
                         decoding="async"
-                        className="w-full aspect-square object-cover bg-white group-hover:scale-[1.04] transition-transform duration-500"
+                        className="w-full aspect-[4/3] object-cover bg-white group-hover:scale-[1.04] transition-transform duration-500"
                       />
                     </Link>
                   </div>
-                  <div className="px-3 pt-2.5 pb-3 flex flex-col flex-grow">
+                  <div className="px-3 pt-2 pb-2.5 flex flex-col flex-grow">
                     {p.category && (
                       <span className="text-[10px] font-semibold tracking-[0.14em] uppercase text-gray-400">{p.category}</span>
                     )}
@@ -289,7 +289,7 @@ export default function Shop() {
                     <div className="mt-2 flex gap-2">
                       <button
                         onClick={() => addToCart(p)}
-                        aria-label="Add to Cart" title="Add to Cart" className="order-2 w-11 shrink-0 bg-[#f3f0ff] text-violet-900 py-2.5 rounded-full hover:bg-violet-100 transition flex items-center justify-center"
+                        aria-label="Add to Cart" title="Add to Cart" className="order-2 w-11 shrink-0 bg-[#f3f0ff] text-violet-900 py-2 rounded-full hover:bg-violet-100 transition flex items-center justify-center"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -297,7 +297,7 @@ export default function Shop() {
                       </button>
                       <button
                         onClick={() => buyNow(p)}
-                        className="order-1 flex-1 whitespace-nowrap bg-violet-900 text-white text-xs font-bold py-2.5 px-2 rounded-full hover:bg-violet-800 transition flex items-center justify-center gap-1.5"
+                        className="order-1 flex-1 whitespace-nowrap bg-violet-900 text-white text-xs font-bold py-2 px-2 rounded-full hover:bg-violet-800 transition flex items-center justify-center gap-1.5"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
