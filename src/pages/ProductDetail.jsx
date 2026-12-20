@@ -230,7 +230,11 @@ export default function ProductDetail() {
             </div>
 
             <button
-              onClick={() => setShowForm(true)}
+              onClick={() => {
+                setShowForm(true);
+                // TikTok Pixel: customer ne order form khola — InitiateCheckout
+                trackTikTokEvent("InitiateCheckout", productEventParams(product, qty));
+              }}
               className="w-full bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3.5 rounded-full font-bold hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25 text-lg"
             >
               Order Now
