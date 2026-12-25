@@ -2,17 +2,35 @@
 @theme {
   --font-sans: "Inter", sans-serif;
   --font-display: "Plus Jakarta Sans", sans-serif;
-  --color-brand: #4c1d95; /* Deep Violet - primary */
-  --color-brand-dark: #2e1065;
-  --color-brand-mid: #6d28d9;
-  --color-brand-light: #ede9fe;
-  --color-accent: #f59e0b; /* Amber gold - highlights/badges */
+  /* Aura elegant theme: white + deep emerald green + gold.
+     Existing violet-* classes are remapped to emerald shades so the whole
+     site changes colour with CSS only — no extra images/libraries, site stays fast. */
+  --color-brand: #065f46;
+  --color-brand-dark: #022c22;
+  --color-brand-mid: #047857;
+  --color-brand-light: #ecfdf5;
+  --color-accent: #c9a227; /* elegant gold */
+  --color-violet-50: #ecfdf5;
+  --color-violet-100: #d1fae5;
+  --color-violet-200: #a7f3d0;
+  --color-violet-300: #6ee7b7;
+  --color-violet-400: #34d399;
+  --color-violet-500: #10b981;
+  --color-violet-600: #059669;
+  --color-violet-700: #047857;
+  --color-violet-800: #065f46;
+  --color-violet-900: #064e3b;
+  --color-violet-950: #022c22;
+  --color-amber-300: #e7c65c;
+  --color-amber-400: #d4af37;
+  --color-amber-500: #c9a227;
+  --color-amber-600: #a8861d;
 }
 
 body {
   font-family: "Inter", sans-serif;
-  background-color: #faf9fc;
-  color: #1e293b;
+  background-color: #ffffff;
+  color: #1f2937;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -26,6 +44,6 @@ html {
 }
 
 ::selection {
-  background-color: #6d28d9;
+  background-color: #065f46;
   color: #ffffff;
 }
