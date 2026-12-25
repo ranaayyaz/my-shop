@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { collection, getDocsFromServer, query, orderBy, limit } from "firebase/firestore";
 import { db, getProductsCached, onProductsUpdated, cardImage } from "../firebase";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import Header from "../components/Header";
 // Home page ke barray banners (carousel) — image ya text badalna ho to sirf yahin se badle ga
@@ -137,6 +137,11 @@ export default function Shop() {
   // Cart ab shared hai (CartContext se) — add yahan karo, Cart page par nazar ayega
   const { addToCart } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+  const showAll = new URLSearchParams(location.search).get("view") === "all";
+  useEffect(() => {
+    if (showAll) setTimeout(() => document.getElementById("products")?.scrollIntoView({ behavior: "smooth" }), 100);
+  }, [showAll, location.key]);
   // Buy Now — product cart me daal kar seedha Cart (checkout) page par le jao
   const buyNow = (p) => { addToCart(p); navigate("/cart"); };
 
@@ -237,7 +242,7 @@ export default function Shop() {
   const homeProducts = [...filteredProducts]
     .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0))
     .slice(0, 8);
-  const displayedProducts = (selectedCategory === "All" && !searchTerm) ? homeProducts : filteredProducts;
+  const displayedProducts = (selectedCategory === "All" && !searchTerm && !showAll) ? homeProducts : filteredProducts;
   // Home page ke khaas sections
   const saleProducts = products.filter(x => x.oldPrice && Number(x.oldPrice) > Number(x.price)).slice(0, 4);
   const newArrivals = [...products]
@@ -462,9 +467,9 @@ export default function Shop() {
           {/* Section Header */}
           <div className="mb-7">
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Our Collection</span>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Featured Products</h2>
+            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">{showAll ? "All Products" : "Featured Products"}</h2>
             <p className="text-gray-500 mt-2">
-              {searchTerm ? `Search results for "${searchTerm}" — ` : "Handpicked just for you — "}{displayedProducts.length} product{displayedProducts.length !== 1 ? "s" : ""}
+              {searchTerm ? `Search results for "${searchTerm}" — ` : showAll ? "All our products in one place — " : "Handpicked just for you — "}{displayedProducts.length} product{displayedProducts.length !== 1 ? "s" : ""}
             </p>
           </div>
 
