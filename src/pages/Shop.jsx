@@ -322,7 +322,7 @@ export default function Shop() {
 
       {/* Hero Banner Carousel */}
       <section
-        className="relative overflow-hidden bg-violet-950 max-w-7xl mx-auto mt-3 md:mt-5 rounded-[1.75rem] ring-1 ring-amber-500/30 shadow-[0_18px_45px_rgba(6,78,59,0.18)]"
+        className="relative overflow-hidden bg-violet-950 max-w-[1600px] mx-3 xl:mx-auto mt-3 md:mt-5 rounded-[1.75rem] ring-1 ring-amber-500/30 shadow-[0_18px_45px_rgba(6,78,59,0.18)]"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -331,10 +331,10 @@ export default function Shop() {
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
           {SLIDES.map((s, idx) => (
-            <div key={idx} className="relative w-full shrink-0 h-[320px] md:h-[420px]">
+            <div key={idx} className="relative w-full shrink-0 h-[320px] md:h-[520px]">
               <img src={s.image} alt={s.title} loading={idx === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-violet-950/85 via-violet-950/50 to-transparent"></div>
-              <div className="relative max-w-7xl mx-auto px-4 h-full flex flex-col justify-center">
+              <div className="relative max-w-[1600px] mx-auto px-6 md:px-16 h-full flex flex-col justify-center">
                 <span className="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs md:text-sm mb-3">{s.tag}</span>
                 <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-3 max-w-2xl">{s.title}</h2>
                 <p className="text-violet-100 text-base md:text-lg mb-7 max-w-xl">{s.text}</p>
@@ -386,7 +386,7 @@ export default function Shop() {
 
       {/* Trust strip — customer ko pehli nazar mein bharosa */}
       <section className="border-b border-violet-50 bg-white">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[13px] font-medium text-gray-600">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-3.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[13px] font-medium text-gray-600">
           <span>🚚 FREE Delivery in Pakistan</span>
           <span>💵 Cash on Delivery</span>
           <span>🕐 Open 24 Hours</span>
@@ -395,20 +395,20 @@ export default function Shop() {
 
       {/* Categories Section — card par click = usi category ke products */}
       <section>
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
           <div className="text-center mb-7">
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Shop by Category</span>
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Browse Categories</h2>
             <p className="text-gray-500 mt-2">Choose your favourite category — products will filter automatically</p>
           </div>
-          <div className="grid grid-cols-3 gap-3 md:gap-8 max-w-3xl mx-auto">
+          <div className="grid grid-cols-3 gap-3 md:gap-12 max-w-5xl mx-auto">
             {CATEGORIES.map((c) => (
               <div
                 key={c.name}
                 onClick={() => goToCategory(c.name)}
                 className="group text-center cursor-pointer"
               >
-                <div className="relative mx-auto w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full overflow-hidden ring-2 ring-amber-500/50 ring-offset-2 ring-offset-white shadow-[0_10px_30px_rgba(6,78,59,0.16)] transition-all duration-300 group-hover:-translate-y-1 group-hover:ring-amber-500">
+                <div className="relative mx-auto w-24 h-24 sm:w-36 sm:h-36 md:w-56 md:h-56 rounded-full overflow-hidden ring-2 ring-amber-500/50 ring-offset-2 ring-offset-white shadow-[0_10px_30px_rgba(6,78,59,0.16)] transition-all duration-300 group-hover:-translate-y-1 group-hover:ring-amber-500">
                   <img
                     src={c.image}
                     alt={c.name}
@@ -428,12 +428,12 @@ export default function Shop() {
       {/* On Sale Section */}
       {(!searchTerm && products.length >= 5 && saleProducts.length > 0) && (
         <section>
-          <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
+          <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
             <div className="mb-6">
               <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Limited Deals</span>
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">On Sale</h2>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
               {saleProducts.map(renderCard)}
             </div>
           </div>
@@ -443,12 +443,12 @@ export default function Shop() {
       {/* New Arrivals Section */}
       {(!searchTerm && products.length >= 5) && (
         <section>
-          <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
+          <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
             <div className="mb-6">
               <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Just Landed</span>
               <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">New Arrivals</h2>
             </div>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
               {newArrivals.map(renderCard)}
             </div>
           </div>
@@ -457,7 +457,7 @@ export default function Shop() {
 
            {/* Products Section */}
       <section id="products">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-14">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-14">
 
           {/* Section Header */}
           <div className="mb-7">
@@ -476,7 +476,7 @@ export default function Shop() {
               <p className="text-gray-500 text-sm mt-1">Try a different search or category.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
               {displayedProducts.map(renderCard)}
             </div>
           )}
@@ -489,7 +489,7 @@ export default function Shop() {
       {/* Featured Spotlight — aik product baray size me (Virtual Market style) */}
       {spotlight && (
         <section>
-          <div className="max-w-7xl mx-auto px-4 md:px-8 pb-10 md:pb-14">
+          <div className="max-w-[1600px] mx-auto px-4 md:px-10 pb-10 md:pb-14">
             <div className="overflow-hidden rounded-3xl bg-gradient-to-r from-violet-950 via-violet-900 to-violet-800 shadow-xl">
               <div className="grid md:grid-cols-2">
                 <div className="order-2 md:order-1 p-8 md:p-12 flex flex-col justify-center">
@@ -519,7 +519,7 @@ export default function Shop() {
 
       {/* Why Choose Us — footer se upar wala section */}
       <section>
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-10 md:py-12">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Why Choose Us</span>
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Why Shop With Aura Store?</h2>
