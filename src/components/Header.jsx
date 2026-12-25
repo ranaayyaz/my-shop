@@ -21,10 +21,10 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
           {/* Main Row: Logo + Search + Icons */}
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6 py-2.5 relative">
 
-            <nav className="col-start-1 row-start-1 hidden lg:flex items-center gap-7 text-sm font-semibold">
-              <Link to="/" className="hover:text-amber-600 transition">Home</Link>
-              <Link to="/#products" className="hover:text-amber-600 transition">Shop</Link>
-              <Link to="/contact" className="hover:text-amber-600 transition">Contact</Link>
+            <nav className="col-start-1 row-start-1 hidden lg:flex items-center gap-2 text-sm font-semibold">
+              <Link to="/" className="px-5 py-2 rounded-full ring-1 ring-amber-500/40 text-violet-950 hover:bg-violet-950 hover:text-amber-300 hover:ring-violet-950 transition-all duration-300">Home</Link>
+              <Link to="/?view=all#products" className="px-5 py-2 rounded-full bg-violet-950 text-amber-300 ring-1 ring-violet-950 shadow-[0_6px_18px_rgba(6,78,59,0.25)] hover:bg-amber-500 hover:text-violet-950 hover:ring-amber-500 transition-all duration-300">Shop</Link>
+              <Link to="/contact" className="px-5 py-2 rounded-full ring-1 ring-amber-500/40 text-violet-950 hover:bg-violet-950 hover:text-amber-300 hover:ring-violet-950 transition-all duration-300">Contact</Link>
             </nav>
             {/* Logo — center, elegant sample style */}
             <Link to="/" className="col-start-2 row-start-1 flex flex-col items-center gap-0.5 shrink-0 text-center">
@@ -87,6 +87,11 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
               </Link>
             </div>
           </div>
+          <nav className="lg:hidden flex items-center justify-center gap-2 pb-2.5 text-sm font-semibold">
+            <Link to="/" className="px-4 py-1.5 rounded-full ring-1 ring-amber-500/40 hover:bg-violet-950 hover:text-amber-300 transition">Home</Link>
+            <Link to="/?view=all#products" className="px-4 py-1.5 rounded-full bg-violet-950 text-amber-300 ring-1 ring-violet-950">Shop</Link>
+            <Link to="/contact" className="px-4 py-1.5 rounded-full ring-1 ring-amber-500/40 hover:bg-violet-950 hover:text-amber-300 transition">Contact</Link>
+          </nav>
         </div>
 
         {/* Dropdown Search Bar (Mobile — icon click par, sirf Home page par) */}
