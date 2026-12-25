@@ -274,12 +274,9 @@ export default function ProductDetail() {
             {related.map(p => {
               const pOnSale = p.oldPrice && Number(p.oldPrice) > Number(p.price);
               return (
-                <Link key={p.id} to={productPath(p)} className="group bg-white rounded-3xl border-2 border-gray-200 hover:border-violet-500 shadow-md transition-colors duration-300 overflow-hidden flex flex-col">
+                <Link key={p.id} to={productPath(p)} className="group bg-white rounded-3xl border-2 border-gray-200 hover:border-amber-500/70 shadow-md transition-colors duration-300 overflow-hidden flex flex-col">
                   <div className="relative overflow-hidden">
                     <img src={cardImage(p.image)} alt={p.name} loading="lazy" decoding="async" className="w-full aspect-[4/3] object-contain bg-white group-hover:scale-105 transition-transform duration-500" />
-                    {pOnSale && (
-                      <span className="absolute top-3 right-3 bg-red-600 text-white text-sm font-extrabold uppercase tracking-wide px-4 py-1.5 rounded-full shadow-lg ring-2 ring-white">Sale</span>
-                    )}
                   </div>
                   <div className="p-4">
                     {p.category && <span className="text-[11px] font-bold tracking-wider uppercase text-violet-600">{p.category}</span>}

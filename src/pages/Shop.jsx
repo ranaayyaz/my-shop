@@ -7,7 +7,7 @@ import Header from "../components/Header";
 // Home page ke barray banners (carousel) — image ya text badalna ho to sirf yahin se badle ga
 const SLIDES = [
   {
-    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80",
+    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=75",
     tag: "Home Essentials",
     title: "Everything Your Home Needs",
     text: "Smart daily-use essentials for your kitchen and home — delivered straight to your doorstep.",
@@ -15,7 +15,7 @@ const SLIDES = [
     category: "Home & Kitchen",
   },
   {
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1600&q=80",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=75",
     tag: "Latest Tech",
     title: "Gadgets That Upgrade Your Life",
     text: "Headphones, gadgets and much more — genuine products at prices you will love.",
@@ -23,7 +23,7 @@ const SLIDES = [
     category: "Gadgets & Electronics",
   },
   {
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1600&q=80",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=75",
     tag: "Fashion & Accessories",
     title: "Details That Complete Your Look",
     text: "Watches and accessories crafted to stand out — finish your style the right way.",
@@ -31,7 +31,7 @@ const SLIDES = [
     category: "Fashion & Accessories",
   },
   {
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=80",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=75",
     tag: "Season Sale",
     title: "Big Savings, Every Single Week",
     text: "Fresh deals on selected products — grab your favourites before they are gone.",
@@ -46,17 +46,17 @@ const CATEGORIES = [
   {
     name: "Home & Kitchen",
     tagline: "Daily home essentials",
-    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80",
+    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=600&q=75",
   },
   {
     name: "Gadgets & Electronics",
     tagline: "Gadgets & devices",
-    image: "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=900&q=80",
+    image: "https://images.unsplash.com/photo-1550009158-9ebf69173e03?auto=format&fit=crop&w=600&q=75",
   },
   {
     name: "Fashion & Accessories",
     tagline: "Watches, shades & style",
-    image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=900&q=80",
+    image: "https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=600&q=75",
   },
 ];
 
@@ -250,7 +250,7 @@ export default function Shop() {
               const onSale = p.oldPrice && Number(p.oldPrice) > Number(p.price);
               const discount = onSale ? Math.round((1 - Number(p.price) / Number(p.oldPrice)) * 100) : 0;
               return (
-                <div key={p.id} className="group bg-white rounded-[1.25rem] overflow-hidden ring-1 ring-violet-100 border border-violet-50 shadow-[0_2px_18px_rgba(76,29,149,0.08)] hover:ring-violet-200 hover:shadow-[0_16px_40px_rgba(76,29,149,0.15)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
+                <div key={p.id} className="group bg-white rounded-[1.25rem] overflow-hidden ring-1 ring-violet-100 border border-violet-50 shadow-[0_2px_18px_rgba(6,78,59,0.08)] hover:ring-amber-400/60 hover:shadow-[0_16px_40px_rgba(6,78,59,0.16)] hover:-translate-y-1 transition-all duration-300 flex flex-col">
                   <div className="relative overflow-hidden bg-white">
                     <Link to={productPath(p)}>
                       <img
@@ -289,7 +289,7 @@ export default function Shop() {
                     <div className="mt-2 flex gap-2">
                       <button
                         onClick={() => addToCart(p)}
-                        aria-label="Add to Cart" title="Add to Cart" className="order-2 w-11 shrink-0 bg-[#f3f0ff] text-violet-900 py-2 rounded-full hover:bg-violet-100 transition flex items-center justify-center"
+                        aria-label="Add to Cart" title="Add to Cart" className="order-2 w-11 shrink-0 bg-violet-50 text-violet-900 py-2 rounded-full hover:bg-violet-100 transition flex items-center justify-center"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -322,7 +322,7 @@ export default function Shop() {
 
       {/* Hero Banner Carousel */}
       <section
-        className="relative overflow-hidden bg-violet-950"
+        className="relative overflow-hidden bg-violet-950 max-w-7xl mx-auto mt-3 md:mt-5 rounded-[1.75rem] ring-1 ring-amber-500/30 shadow-[0_18px_45px_rgba(6,78,59,0.18)]"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -385,7 +385,7 @@ export default function Shop() {
       </section>
 
       {/* Trust strip — customer ko pehli nazar mein bharosa */}
-      <section className="border-b border-violet-50 bg-[#faf9ff]">
+      <section className="border-b border-violet-50 bg-white">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-3.5 flex flex-wrap items-center justify-center gap-x-8 gap-y-1.5 text-[13px] font-medium text-gray-600">
           <span>🚚 FREE Delivery in Pakistan</span>
           <span>💵 Cash on Delivery</span>
@@ -401,26 +401,24 @@ export default function Shop() {
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Browse Categories</h2>
             <p className="text-gray-500 mt-2">Choose your favourite category — products will filter automatically</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+          <div className="grid grid-cols-3 gap-3 md:gap-8 max-w-3xl mx-auto">
             {CATEGORIES.map((c) => (
               <div
                 key={c.name}
                 onClick={() => goToCategory(c.name)}
-                className="group relative overflow-hidden rounded-[1.75rem] ring-1 ring-gray-100 shadow-[0_2px_16px_rgba(76,29,149,0.06)] hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(76,29,149,0.14)] transition-all duration-300 cursor-pointer"
+                className="group text-center cursor-pointer"
               >
-                <img
-                  src={c.image}
-                  alt={c.name}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-44 md:h-52 object-cover transition duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-violet-950/80 via-violet-950/20 to-transparent"></div>
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <h3 className="text-white text-xl md:text-2xl font-extrabold">{c.name}</h3>
-                  <p className="text-violet-200 text-sm mt-0.5">{c.tagline}</p>
-                  <span className="inline-block mt-3 bg-white text-violet-950 text-xs font-bold px-3.5 py-1.5 rounded-full">Shop Now →</span>
+                <div className="relative mx-auto w-24 h-24 sm:w-36 sm:h-36 md:w-44 md:h-44 rounded-full overflow-hidden ring-2 ring-amber-500/50 ring-offset-2 ring-offset-white shadow-[0_10px_30px_rgba(6,78,59,0.16)] transition-all duration-300 group-hover:-translate-y-1 group-hover:ring-amber-500">
+                  <img
+                    src={c.image}
+                    alt={c.name}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition duration-500 group-hover:scale-105"
+                  />
                 </div>
+                <h3 className="text-violet-950 text-sm sm:text-base md:text-lg font-extrabold mt-3 leading-snug">{c.name}</h3>
+                <p className="hidden sm:block text-gray-500 text-sm mt-0.5">{c.tagline}</p>
               </div>
             ))}
           </div>
@@ -529,7 +527,7 @@ export default function Shop() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 mt-10">
             {WHY_FEATURES.map(f => (
-              <div key={f.title} className="bg-[#faf9ff] rounded-[1.75rem] p-6 text-center">
+              <div key={f.title} className="bg-violet-50/60 rounded-[1.75rem] ring-1 ring-violet-100 p-6 text-center">
                 <div className="w-12 h-12 mx-auto rounded-full bg-white ring-1 ring-violet-100 flex items-center justify-center">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-violet-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                     {f.icon}
