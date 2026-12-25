@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 
 // Website ka shared header — har page par bilkul aik jaisa nazar ata hai.
@@ -7,6 +7,10 @@ import { useCart } from "../context/CartContext";
 export default function Header({ searchTerm, onSearchChange, showSearch, onToggleSearch, showBack = false }) {
   const { totalItems } = useCart();
   const hasSearch = typeof onSearchChange === "function";
+  const location = useLocation();
+  const view = new URLSearchParams(location.search).get("view");
+  const active = location.pathname === "/contact" ? "contact" : view === "all" ? "shop" : "home";
+  const navClass = (name, size) => `${size} rounded-full transition-all duration-300 ${active === name ? "bg-violet-950 text-amber-300 ring-1 ring-violet-950 shadow-[0_6px_18px_rgba(6,78,59,0.25)]" : "ring-1 ring-amber-500/40 text-violet-950 hover:bg-violet-950 hover:text-amber-300 hover:ring-violet-950"}`;
 
   return (
     <>
@@ -22,9 +26,9 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6 py-2.5 relative">
 
             <nav className="col-start-1 row-start-1 hidden lg:flex items-center gap-2 text-sm font-semibold">
-              <Link to="/" className="px-5 py-2 rounded-full ring-1 ring-amber-500/40 text-violet-950 hover:bg-violet-950 hover:text-amber-300 hover:ring-violet-950 transition-all duration-300">Home</Link>
-              <Link to="/?view=all#products" className="px-5 py-2 rounded-full bg-violet-950 text-amber-300 ring-1 ring-violet-950 shadow-[0_6px_18px_rgba(6,78,59,0.25)] hover:bg-amber-500 hover:text-violet-950 hover:ring-amber-500 transition-all duration-300">Shop</Link>
-              <Link to="/contact" className="px-5 py-2 rounded-full ring-1 ring-amber-500/40 text-violet-950 hover:bg-violet-950 hover:text-amber-300 hover:ring-violet-950 transition-all duration-300">Contact</Link>
+              <Link to="/" className={navClass("home","px-5 py-2")}>Home</Link>
+              <Link to="/?view=all#products" className={navClass("shop","px-5 py-2")}>Shop</Link>
+              <Link to="/contact" className={navClass("contact","px-5 py-2")}>Contact</Link>
             </nav>
             {/* Logo — center, elegant sample style */}
             <Link to="/" className="col-start-2 row-start-1 flex flex-col items-center gap-0.5 shrink-0 text-center">
@@ -88,9 +92,9 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
             </div>
           </div>
           <nav className="lg:hidden flex items-center justify-center gap-2 pb-2.5 text-sm font-semibold">
-            <Link to="/" className="px-4 py-1.5 rounded-full ring-1 ring-amber-500/40 hover:bg-violet-950 hover:text-amber-300 transition">Home</Link>
-            <Link to="/?view=all#products" className="px-4 py-1.5 rounded-full bg-violet-950 text-amber-300 ring-1 ring-violet-950">Shop</Link>
-            <Link to="/contact" className="px-4 py-1.5 rounded-full ring-1 ring-amber-500/40 hover:bg-violet-950 hover:text-amber-300 transition">Contact</Link>
+            <Link to="/" className={navClass("home","px-4 py-1.5")}>Home</Link>
+            <Link to="/?view=all#products" className={navClass("shop","px-4 py-1.5")}>Shop</Link>
+            <Link to="/contact" className={navClass("contact","px-4 py-1.5")}>Contact</Link>
           </nav>
         </div>
 
