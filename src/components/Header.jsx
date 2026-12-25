@@ -11,26 +11,24 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
   return (
     <>
       {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-r from-violet-950 via-violet-800 to-violet-950 text-white text-[10px] md:text-[11px] py-1.5 px-4 text-center tracking-[0.15em] font-semibold uppercase">
-        ✨ Welcome to Aura Store — Discover Premium Quality, Delivered to Your Doorstep.
+      <div className="bg-violet-950 text-amber-300 text-[10px] md:text-[11px] py-1.5 px-4 text-center tracking-[0.18em] font-semibold uppercase">
+        Free Delivery in Pakistan · Cash on Delivery · Open 24 Hours
       </div>
 
       {/* Premium Header */}
-      <header className="bg-gradient-to-r from-violet-950 via-violet-900 to-violet-950 text-white sticky top-0 z-20 shadow-xl">
+      <header className="bg-white/95 backdrop-blur text-violet-950 sticky top-0 z-20 border-b border-amber-500/30 shadow-[0_2px_18px_rgba(6,78,59,0.08)]">
         <div className="max-w-7xl mx-auto px-4">
           {/* Main Row: Logo + Search + Icons */}
-          <div className="flex items-center justify-between gap-3 md:gap-6 py-2.5 relative">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6 py-2.5 relative">
 
-            {/* Logo */}
-            <Link to="/" className="flex items-center gap-2.5 md:gap-3 shrink-0">
-              <span className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-lg md:text-xl shadow-lg ring-1 ring-white/20">
-                🛒
-              </span>
+            <div className="col-start-1 row-start-1" />
+            {/* Logo — center, elegant sample style */}
+            <Link to="/" className="col-start-2 row-start-1 flex flex-col items-center gap-0.5 shrink-0 text-center">
               <span className="leading-none">
-                <span className="block text-base md:text-xl font-extrabold tracking-[0.14em] uppercase">
-                  Aura <span className="text-amber-400">Store</span>
+                <span className="block text-xl md:text-2xl font-extrabold tracking-[0.08em] text-violet-950">
+                  Aura <span className="text-amber-500">Store</span>
                 </span>
-                <span className="hidden sm:block text-[9px] md:text-[10px] font-semibold tracking-[0.32em] uppercase text-violet-200 mt-0.5">
+                <span className="block text-[8px] md:text-[9px] font-semibold tracking-[0.42em] uppercase text-amber-600 mt-1">
                   Premium Shopping
                 </span>
               </span>
@@ -38,22 +36,22 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
 
             {/* Search Bar (Desktop — sirf Home page par, jahan search kaam karti hai) */}
             {hasSearch && (
-              <div className="hidden md:block flex-1 max-w-xl relative">
+              <div className="hidden md:block col-span-3 row-start-2 relative max-w-2xl w-full mx-auto pb-1">
                 <input
                   type="text"
                   placeholder="Search products..."
                   value={searchTerm}
                   onChange={onSearchChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-full py-2 pl-5 pr-12 text-sm text-white placeholder:text-violet-200 focus:outline-none focus:bg-white focus:text-gray-900 focus:placeholder:text-gray-400 focus:border-white transition"
+                  className="w-full bg-violet-50 border border-violet-100 rounded-full py-2 pl-5 pr-12 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:bg-white focus:border-amber-500 transition"
                 />
-                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute right-4 top-2 text-violet-200 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute right-4 top-2 text-violet-800 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
               </div>
             )}
 
             {/* Icons */}
-            <div className="flex items-center gap-1.5 md:gap-3 shrink-0">
+            <div className="col-start-3 row-start-1 flex items-center justify-end gap-1.5 md:gap-3 shrink-0">
 
               {/* Back to Shop (Home ke ilawa baaki pages par) */}
               {showBack && (
@@ -64,7 +62,7 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
 
               {/* Search Icon (sirf mobile par aur sirf Home page par) */}
               {hasSearch && (
-                <button onClick={onToggleSearch} className="md:hidden w-9 h-9 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Search">
+                <button onClick={onToggleSearch} className="md:hidden w-9 h-9 rounded-full hover:bg-violet-50 flex items-center justify-center transition" title="Search">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -72,13 +70,13 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
               )}
 
               {/* Cart — Cart page kholta hai */}
-              <Link to="/cart" className="relative w-9 h-9 md:w-10 md:h-10 rounded-full hover:bg-white/10 flex items-center justify-center transition" title="Your Cart">
+              <Link to="/cart" className="relative w-9 h-9 md:w-10 md:h-10 rounded-full hover:bg-violet-50 flex items-center justify-center transition" title="Your Cart">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 md:h-6 md:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                 </svg>
                 {/* Cart Count Badge */}
                 {totalItems > 0 && (
-                  <span className="absolute top-0 right-0 bg-amber-500 text-white text-[10px] font-bold h-5 w-5 flex items-center justify-center rounded-full ring-2 ring-violet-950">
+                  <span className="absolute top-0 right-0 bg-amber-500 text-white text-[10px] font-bold h-5 w-5 flex items-center justify-center rounded-full ring-2 ring-white">
                     {totalItems}
                   </span>
                 )}
@@ -89,16 +87,16 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
 
         {/* Dropdown Search Bar (Mobile — icon click par, sirf Home page par) */}
         {hasSearch && showSearch && (
-          <div className="md:hidden absolute top-full left-0 w-full bg-violet-950 border-t border-white/10 p-4 shadow-xl">
+          <div className="md:hidden absolute top-full left-0 w-full bg-white border-t border-violet-100 p-4 shadow-xl">
             <div className="max-w-3xl mx-auto relative">
               <input
                 type="text"
                 placeholder="Search products..."
                 value={searchTerm}
                 onChange={onSearchChange}
-                className="w-full bg-white/10 text-white border border-white/20 rounded-full py-2.5 px-4 pl-11 focus:outline-none focus:border-amber-400 placeholder:text-violet-200 transition"
+                className="w-full bg-violet-50 text-gray-900 border border-violet-100 rounded-full py-2.5 px-4 pl-11 focus:outline-none focus:border-amber-500 placeholder:text-gray-400 transition"
               />
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-4 top-3 text-violet-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-4 top-3 text-violet-800" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
