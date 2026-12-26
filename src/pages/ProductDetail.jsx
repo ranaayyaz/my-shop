@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db, getProductsCached, onProductsUpdated, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
 import { trackTikTokEvent, productEventParams } from "../tiktokPixel";
 import Header from "../components/Header";
@@ -19,7 +19,7 @@ const expectedDate = () =>
   });
 
 // Price ko Rs.1,000.00 wale format mein dikhane ke liye
-const fmt = (n) => "Rs." + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 // Product ke naam ko URL ke qabil banana (e.g. "Slogan Print T-Shirt" -> "slogan-print-t-shirt")
 const slugify = (t) =>
@@ -98,7 +98,14 @@ export default function ProductDetail() {
     // SPEED: list pehle cache se foran aati hai, phir peeche se fresh list
     // aa kar price/sale khud update ho jata hai
     const applyList = (list) => {
-      const found = list.find(x => slugify(x.name) === slug);
+      const norm = list.map(data => {
+        let price = Number(data.price);
+        let oldPrice = data.oldPrice ? Number(data.oldPrice) : null;
+        if (oldPrice && oldPrice < price) { const t = price; price = oldPrice; oldPrice = t; }
+        return { ...data, price, oldPrice };
+      });
+      const found = norm.find(x => slugify(x.name) === slug);
+      list = norm;
       if (found) {
         setProduct(found);
         // Related Products: usi category ki baqi products
@@ -111,6 +118,11 @@ export default function ProductDetail() {
   }, [slug]);
 
   // TikTok Pixel: product dekhne ki khabar TikTok ko (har product par aik dafa)
+  useEffect(() => {
+    if (product) document.title = `${product.name} — Rs ${Number(product.price).toLocaleString()} | Aura Store`;
+    return () => { document.title = "Aura Store — Premium Shopping in Pakistan"; };
+  }, [product?.id, product?.name, product?.price]);
+
   useEffect(() => {
     if (product) trackTikTokEvent("ViewContent", productEventParams(product));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,6 +158,7 @@ export default function ProductDetail() {
     }
     setFormError("");
     setPlacing(true);
+    try {
     // ORDER SPEED FIX (2026-12-10): pehle yahan "await" tha — customer ko
     // server ke jawab tak seconds wait karna parta tha. Ab order pehle
     // customer ke browser me save hota hai (persistent cache, firebase.js)
@@ -170,6 +183,11 @@ export default function ProductDetail() {
     trackTikTokEvent("PlaceAnOrder", productEventParams(product, qty));
     // Confirmation popup foran dikhao — customer ko wait nahi karna chahiye
     setOrderPlaced(true);
+    } catch (err) {
+      console.error("Order error:", err);
+      setPlacing(false);
+      setFormError("Sorry, your order could not be placed. Please check your internet and try again, or order on WhatsApp.");
+    }
   };
 
   return (
@@ -196,7 +214,13 @@ export default function ProductDetail() {
               </span>
             )}
             <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">{product.name}</h1>
-            <p className="text-3xl font-extrabold text-violet-900 mb-5">Rs {product.price}</p>
+            <div className="flex items-baseline gap-3 flex-wrap mb-5">
+              <p className="text-3xl font-extrabold text-violet-900">{fmt(product.price)}</p>
+              {product.oldPrice && Number(product.oldPrice) > Number(product.price) && (<>
+                <p className="text-lg text-gray-400 line-through">{fmt(product.oldPrice)}</p>
+                <span className="bg-amber-500 text-violet-950 text-xs font-extrabold px-2.5 py-1 rounded-full">-{Math.round((1 - Number(product.price) / Number(product.oldPrice)) * 100)}% OFF</span>
+              </>)}
+            </div>
             <p className="text-gray-600 leading-relaxed mb-6">{product.description}</p>
 
             {/* Quantity Selector */}
@@ -217,7 +241,7 @@ export default function ProductDetail() {
                   +
                 </button>
               </div>
-              <span className="font-bold text-gray-900">Subtotal: Rs {subtotal}</span>
+              <span className="font-bold text-gray-900">Subtotal: {fmt(subtotal)}</span>
             </div>
 
             {/* Expected delivery — customer ko date nazar aati hai */}
@@ -282,9 +306,9 @@ export default function ProductDetail() {
                     {p.category && <span className="text-[11px] font-bold tracking-wider uppercase text-violet-600">{p.category}</span>}
                     <h3 className="font-semibold text-gray-900 text-sm md:text-base leading-snug mt-1 line-clamp-2 min-h-10 md:min-h-12">{p.name}</h3>
                     <div className="mt-2 flex items-baseline gap-2 flex-wrap">
-                      <p className="font-extrabold text-violet-900 text-base md:text-lg leading-tight">Rs {p.price}</p>
+                      <p className="font-extrabold text-violet-900 text-base md:text-lg leading-tight">{fmt(p.price)}</p>
                       {pOnSale && (
-                        <p className="text-xs text-gray-400 line-through">Rs {p.oldPrice}</p>
+                        <p className="text-xs text-gray-400 line-through">{fmt(p.oldPrice)}</p>
                       )}
                     </div>
                   </div>
@@ -322,12 +346,12 @@ export default function ProductDetail() {
       {/* Order Popup (Modal) — Cash on Delivery design */}
       {showForm && (
         <div className="fixed inset-0 bg-violet-950/70 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto shadow-2xl border border-violet-100">
+          <div className="bg-white rounded-3xl w-full max-w-md max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl border border-violet-100">
 
             {!orderPlaced ? (
               <>
                 {/* Popup Header — website theme: violet gradient + amber line */}
-                <div className="relative bg-gradient-to-r from-violet-950 via-violet-900 to-violet-800 px-5 py-3">
+                <div className="relative shrink-0 bg-gradient-to-r from-violet-950 via-violet-900 to-violet-800 px-5 py-3">
                   <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
                   <div className="flex items-center gap-3">
                     <span className="bg-amber-500 rounded-xl p-2 shadow-md shrink-0">
@@ -347,7 +371,7 @@ export default function ProductDetail() {
                   </div>
                 </div>
 
-                <div className="px-5 py-3">
+                <div className="px-5 py-3 overflow-y-auto flex-1">
                   {/* Product Box */}
                   <div className="flex gap-3 border-2 border-violet-100 bg-violet-50/60 rounded-2xl p-2.5 mb-3">
                     <div className="relative shrink-0">
@@ -387,7 +411,7 @@ export default function ProductDetail() {
                   <p className="text-sm font-bold text-gray-800 mb-1.5">Shipping method</p>
                   <div className="flex items-center gap-3 border-2 border-violet-600 bg-violet-50 rounded-2xl px-4 py-2.5 mb-4 shadow-sm">
                     <input type="radio" checked readOnly className="w-5 h-5 accent-violet-700" />
-                    <span className="font-bold text-violet-950 block leading-tight">Standard</span>
+                    <span><span className="font-bold text-violet-950 block leading-tight">Standard</span><span className="text-xs text-gray-500">Expected delivery by {expectedDate()} (2–5 days)</span></span>
                     <span className={`ml-auto ${shippingFee === 0 ? "font-bold text-green-600" : "text-gray-600"}`}>{shippingFee === 0 ? "FREE" : fmt(shippingFee)}</span>
                   </div>
 
@@ -468,19 +492,23 @@ export default function ProductDetail() {
                     <p className="text-red-600 text-sm font-semibold bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-4">{formError}</p>
                   )}
 
+                </div>
+<div className="shrink-0 px-5 pt-3 pb-4 bg-white/95 backdrop-blur border-t border-violet-100">
                   <button
                     onClick={placeOrder}
                     disabled={placing}
-                    className="w-full bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3 rounded-full mt-4 font-extrabold uppercase tracking-wide hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25 disabled:opacity-60"
+                    className="w-full bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3 rounded-full font-extrabold uppercase tracking-wide hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25 disabled:opacity-60"
                   >
                     {placing ? "Placing Order..." : `Complete Order - ${fmt(total)}`}
                   </button>
-                </div>
+                  <p className="text-center text-[11px] text-gray-400 mt-1.5">Cash on Delivery · Expected delivery by {expectedDate()}</p>
+                  </div>
+
               </>
             ) : (
               <>
                 {/* Professional Confirmation */}
-                <div className="text-center px-6 py-8">
+                <div className="text-center px-6 py-8 overflow-y-auto">
                   <div className="w-20 h-20 mx-auto mb-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 ring-8 ring-green-100">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />

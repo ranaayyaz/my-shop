@@ -121,9 +121,11 @@ const slugify = (t) =>
   (t || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 // Kisi bhi product ka saaf URL: /product/<category>/<product-name>
 const productPath = (p) => `/product/${slugify(p.category || "products")}/${slugify(p.name)}`;
+const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
   // Social proof — asal recent orders ki chhoti khabar
   const [recentOrders, setRecentOrders] = useState([]);
   const [proofIdx, setProofIdx] = useState(0);
@@ -161,8 +163,8 @@ export default function Shop() {
     };
     // SPEED: products pehle cache se foran nazar aate hain, phir peeche se
     // fresh list aa kar screen khud update ho jati hai (price/sale foran)
-    getProductsCached().then(applyProducts);
-    return onProductsUpdated(applyProducts);
+    getProductsCached().then(docs => { applyProducts(docs); setProductsLoading(false); }).catch(() => setProductsLoading(false));
+    return onProductsUpdated(docs => { applyProducts(docs); setProductsLoading(false); });
   }, []);
 
   // Banner carousel — har 5 second mein khud agli slide, hover par ruk jata hai
@@ -284,9 +286,9 @@ export default function Shop() {
                       <span className="text-xs font-bold text-gray-700 ml-1.5">5.0</span>
                     </div>
                     <div className="mt-auto pt-1.5 flex items-baseline gap-2 flex-wrap">
-                      <p className="font-bold text-gray-900 text-base md:text-lg leading-tight">Rs {p.price}</p>
+                      <p className="font-bold text-gray-900 text-base md:text-lg leading-tight">{fmt(p.price)}</p>
                       {onSale && (
-                        <p className="text-xs text-gray-400 line-through">Rs {p.oldPrice}</p>
+                        <p className="text-xs text-gray-400 line-through">{fmt(p.oldPrice)}</p>
                       )}
                     </div>
                     {/* Order buttons — ab image ke upar nahi, card ke neeche saaf patti me.
@@ -469,12 +471,21 @@ export default function Shop() {
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Our Collection</span>
             <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">{showAll ? "All Products" : "Featured Products"}</h2>
             <p className="text-gray-500 mt-2">
-              {searchTerm ? `Search results for "${searchTerm}" — ` : showAll ? "All our products in one place — " : "Handpicked just for you — "}{displayedProducts.length} product{displayedProducts.length !== 1 ? "s" : ""}
+              {productsLoading ? "Loading products..." : <>{searchTerm ? `Search results for "${searchTerm}" — ` : showAll ? "All our products in one place — " : "Handpicked just for you — "}{displayedProducts.length} product{displayedProducts.length !== 1 ? "s" : ""}</>}
             </p>
           </div>
 
           {/* Products Grid */}
-          {filteredProducts.length === 0 ? (
+          {productsLoading ? (
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6" aria-label="Loading products">
+              {[...Array(10)].map((_, i) => (
+                <div key={i} className="bg-white rounded-[1.25rem] ring-1 ring-violet-100 overflow-hidden animate-pulse">
+                  <div className="aspect-[4/3] bg-violet-50" />
+                  <div className="p-3 space-y-2"><div className="h-3 bg-gray-100 rounded w-1/3" /><div className="h-4 bg-gray-100 rounded" /><div className="h-4 bg-gray-100 rounded w-2/3" /></div>
+                </div>
+              ))}
+            </div>
+          ) : filteredProducts.length === 0 ? (
             <div className="text-center py-16 bg-white rounded-3xl border-2 border-gray-200 shadow-sm">
               <div className="w-16 h-16 mx-auto mb-4 bg-violet-100 rounded-full flex items-center justify-center text-2xl">🔍</div>
               <p className="text-gray-700 font-bold text-lg">No products found</p>
@@ -502,9 +513,9 @@ export default function Shop() {
                   <h2 className="text-3xl md:text-4xl font-extrabold text-white mt-3">{spotlight.name}</h2>
                   <p className="text-violet-200 mt-3 line-clamp-3">{spotlight.description}</p>
                   <div className="flex items-center gap-4 mt-6">
-                    <span className="text-3xl font-extrabold text-amber-400">Rs {Number(spotlight.price).toLocaleString()}</span>
+                    <span className="text-3xl font-extrabold text-amber-400">{fmt(spotlight.price)}</span>
                     {spotlight.oldPrice && (
-                      <span className="text-violet-300 line-through text-lg">Rs {Number(spotlight.oldPrice).toLocaleString()}</span>
+                      <span className="text-violet-300 line-through text-lg">{fmt(spotlight.oldPrice)}</span>
                     )}
                   </div>
                   <div>

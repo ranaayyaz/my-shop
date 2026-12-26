@@ -27,7 +27,7 @@ const slugify = (t) =>
 // Kisi bhi product ka saaf URL: /product/<category>/<product-name>
 const productPath = (p) => `/product/${slugify(p.category || "products")}/${slugify(p.name)}`;
 
-const fmt = (n) => "Rs." + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
 
 export default function CartPage() {
   const nav = useNavigate();
@@ -80,6 +80,7 @@ export default function CartPage() {
     }
     setFormError("");
     setPlacing(true);
+    try {
     const orderItems = cart.map(i => ({ name: i.name, qty: i.qty, price: i.price }));
     // ORDER SPEED FIX (2026-12-10): pehle yahan "await" tha — customer ko
     // server ke jawab tak seconds wait karna parta tha. Ab order pehle
@@ -117,6 +118,11 @@ export default function CartPage() {
     // Confirmation ke liye order ki copy rakho, phir cart khali kar do
     setPlacedOrder({ name: form.name, phone: form.phone, items: orderItems, shipping: shippingFee, total });
     clearCart();
+    } catch (err) {
+      console.error("Order error:", err);
+      setPlacing(false);
+      setFormError("Sorry, your order could not be placed. Please check your internet and try again, or order on WhatsApp.");
+    }
   };
 
   return (
@@ -246,6 +252,7 @@ export default function CartPage() {
               <span className="text-violet-950">Total (Cash on Delivery)</span>
               <span className="text-violet-900">{fmt(total)}</span>
             </div>
+            <p className="text-xs text-gray-500 pt-1">🚚 Expected delivery by {expectedDate()} (2–5 days)</p>
           </div>
 
           <button
