@@ -88,6 +88,21 @@ export default function ProductDetail() {
   const [form, setForm] = useState(() => loadSavedCustomer() || { name: "", phone: "", address: "", city: "" });
   const [formError, setFormError] = useState("");
   const [related, setRelated] = useState([]);
+  // Offer countdown — aaj raat 12 baje (midnight) tak, har second update
+  const [offerLeft, setOfferLeft] = useState("");
+  useEffect(() => {
+    const tick = () => {
+      const end = new Date(); end.setHours(23, 59, 59, 999);
+      let diff = Math.max(0, Math.floor((end - Date.now()) / 1000));
+      const h = String(Math.floor(diff / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diff % 3600) / 60)).padStart(2, "0");
+      const sec = String(diff % 60).padStart(2, "0");
+      setOfferLeft(`${h}:${m}:${sec}`);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     setLoading(true);
@@ -192,6 +207,16 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans pb-24 md:pb-0">
+      <style>{`
+        @keyframes aura-spin { to { transform: rotate(360deg); } }
+        @keyframes aura-shine { 0% { left: -80%; } 55%, 100% { left: 130%; } }
+        @keyframes aura-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        .aura-order-wrap { position: relative; border-radius: 9999px; padding: 3px; overflow: hidden; isolation: isolate; box-shadow: 0 10px 25px rgba(5,150,105,.40); animation: aura-pulse 1.8s ease-in-out infinite; }
+        .aura-order-wrap::before { content: ""; position: absolute; inset: -160%; z-index: -1; background: conic-gradient(from 0deg, transparent 0deg, transparent 55deg, #fbbf24 85deg, #fff7cc 105deg, #f59e0b 125deg, transparent 160deg, transparent 235deg, #fbbf24 265deg, #fff7cc 285deg, transparent 320deg); animation: aura-spin 2.2s linear infinite; }
+        .aura-order-btn { position: relative; overflow: hidden; width: 100%; background: linear-gradient(90deg,#047857,#10b981 45%,#059669); color: #fff; }
+        .aura-order-btn::after { content: ""; position: absolute; top: 0; left: -80%; width: 55%; height: 100%; background: linear-gradient(105deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-20deg); animation: aura-shine 2.2s ease-in-out infinite; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) { .aura-order-wrap, .aura-order-wrap::before, .aura-order-btn::after { animation: none; } }
+      `}</style>
       <Header showBack />
 
       {/* Product Detail */}
@@ -253,16 +278,23 @@ export default function ProductDetail() {
               </p>
             </div>
 
+            {/* Limited stock + offer timer — customer ki nazar seedha order par */}
+            <div className="flex items-center justify-between gap-2 bg-red-50 border border-red-200 rounded-xl px-3 py-2 mb-3">
+              <span className="text-xs md:text-sm font-extrabold text-red-600">🔥 Limited Stock Available</span>
+              <span className="text-xs md:text-sm font-bold text-gray-700 whitespace-nowrap">Offer ends in <span className="inline-block bg-red-600 text-white font-extrabold tabular-nums px-2 py-0.5 rounded-md ml-1">{offerLeft}</span></span>
+            </div>
+            <div className="aura-order-wrap">
             <button
               onClick={() => {
                 setShowForm(true);
                 // TikTok Pixel: customer ne order form khola — InitiateCheckout
                 trackTikTokEvent("InitiateCheckout", productEventParams(product, qty));
               }}
-              className="w-full bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3 md:py-3.5 rounded-full font-bold hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25 text-base md:text-lg"
+              className="aura-order-btn py-3 md:py-3.5 rounded-full font-extrabold text-base md:text-lg tracking-wide"
             >
-              Order Now
+              🛒 Order Now — FREE Delivery
             </button>
+            </div>
             <p className="text-center text-xs text-gray-400 mt-3">Cash on Delivery — Pay when your order arrives</p>
 
             {/* Bharosay wali strip — Order Now ke bilkul paas */}
@@ -349,13 +381,16 @@ export default function ProductDetail() {
           <div className="shrink-0">
             <p className="text-base font-extrabold text-violet-900 leading-none">{fmt(product.price)}</p>
             <p className="text-[10px] font-semibold text-green-600 mt-1">FREE Delivery · COD</p>
+            <p className="text-[10px] font-extrabold text-red-600 mt-0.5 whitespace-nowrap">🔥 Limited Stock · {offerLeft}</p>
           </div>
+          <div className="aura-order-wrap flex-1">
           <button
             onClick={() => { setShowForm(true); trackTikTokEvent("InitiateCheckout", productEventParams(product, qty)); }}
-            className="flex-1 bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3 rounded-full font-extrabold text-base shadow-lg shadow-violet-900/25"
+            className="aura-order-btn py-3 rounded-full font-extrabold text-base tracking-wide"
           >
-            Order Now
+            🛒 Order Now
           </button>
+          </div>
         </div>
       )}
 
