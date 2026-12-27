@@ -122,6 +122,9 @@ const slugify = (t) =>
 // Kisi bhi product ka saaf URL: /product/<category>/<product-name>
 const productPath = (p) => `/product/${slugify(p.category || "products")}/${slugify(p.name)}`;
 const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
+// Knee pad/warmer product hamesha top par — baqi products ka order same rehta hai
+const isKneeProduct = (p) => (p.name || "").toLowerCase().includes("knee");
+const kneeFirst = (list) => [...list.filter(isKneeProduct), ...list.filter(p => !isKneeProduct(p))];
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
@@ -237,18 +240,20 @@ export default function Shop() {
   (selectedCategory === "All" || p.category === selectedCategory)
 );
 
-  // Neeche walay baray Featured section ke liye — Headphones wala product khud uthata hai
-  const spotlight = products.find(p => (p.name || "").toLowerCase().includes("bluetooth headphones"));
+  // Neeche walay baray Featured section ke liye — knee product pehle, warna Headphones
+  const spotlight = products.find(isKneeProduct)
+    || products.find(p => (p.name || "").toLowerCase().includes("bluetooth headphones"));
 
   // Home (All) par sirf pehli 8 products dikhao — baqi sirf category click par (rush na ho)
-  const homeProducts = [...filteredProducts]
-    .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0))
+  // Knee product sort ke baad sab se pehle, taake pehli 8 mein lazmi aye aur top par ho
+  const homeProducts = kneeFirst([...filteredProducts]
+    .sort((a, b) => (a.createdAt?.seconds || 0) - (b.createdAt?.seconds || 0)))
     .slice(0, 8);
-  const displayedProducts = (selectedCategory === "All" && !searchTerm && !showAll) ? homeProducts : filteredProducts;
+  const displayedProducts = (selectedCategory === "All" && !searchTerm && !showAll) ? homeProducts : kneeFirst(filteredProducts);
   // Home page ke khaas sections
-  const saleProducts = products.filter(x => x.oldPrice && Number(x.oldPrice) > Number(x.price)).slice(0, 4);
-  const newArrivals = [...products]
-    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0))
+  const saleProducts = kneeFirst(products.filter(x => x.oldPrice && Number(x.oldPrice) > Number(x.price))).slice(0, 4);
+  const newArrivals = kneeFirst([...products]
+    .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)))
     .slice(0, 4);
 
 
