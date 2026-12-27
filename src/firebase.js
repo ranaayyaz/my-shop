@@ -132,7 +132,10 @@ export function loadSavedCustomer() {
     const raw = localStorage.getItem(CUSTOMER_KEY);
     if (!raw) return null;
     const data = JSON.parse(raw);
-    if (data && data.name && data.phone) return data;
+    if (data && (data.name || data.phone || data.address || data.city)) {
+      // Jo field save na ho wo khali mile — form ke inputs kabhi undefined na hon
+      return { name: "", phone: "", address: "", city: "", ...data };
+    }
   } catch (e) { /* ignore */ }
   return null;
 }
@@ -143,12 +146,13 @@ export function saveCustomer(details) {
   } catch (e) { /* ignore */ }
 }
 
-// Phone number ki saada checking — ghalat number par order nahi rukta tha,
-// ab customer ko wahi par naram si warning mil jati hai
+// Phone number ki checking — sirf Pakistani mobile: 03xx se shuru, kul 11 digit
+// (masalan 03001234567). +92 wala andaaz (923001234567) bhi theek mana jata hai.
+// Ghalat number par form mein foran laal warning aati hai aur order ruk jata hai.
 export function cleanPhone(p) {
   return (p || "").replace(/[\s-]/g, "");
 }
 export function isValidPhone(p) {
   const digits = cleanPhone(p).replace(/^\+/, "");
-  return /^(\d{11}|92\d{10})$/.test(digits);
+  return /^(03\d{9}|923\d{9})$/.test(digits);
 }
