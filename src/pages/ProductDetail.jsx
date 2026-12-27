@@ -87,6 +87,14 @@ export default function ProductDetail() {
   // Wapas aane wale customer ki details pehle se bhari milti hain — bas Order dabana hai
   const [form, setForm] = useState(() => loadSavedCustomer() || { name: "", phone: "", address: "", city: "" });
   const [formError, setFormError] = useState("");
+  const [phoneTouched, setPhoneTouched] = useState(false);
+  // Ghalat number par foran laal warning — likhte waqt hi, order dabane ka wait nahi.
+  // Adhoora number likhte waqt warning nahi aati, sirf jab number pura ho kar bhi
+  // ghalat ho, 03 se shuru na ho, ya customer field se bahir nikal jaye (blur).
+  const phoneClean = form.phone.replace(/[\s-]/g, "");
+  const phoneInvalid = phoneClean.length > 0 && !isValidPhone(form.phone) &&
+    (phoneTouched || phoneClean.length >= 11 ||
+     (phoneClean.length >= 2 && !phoneClean.startsWith("03") && !phoneClean.startsWith("+92") && !phoneClean.startsWith("92")));
   const [related, setRelated] = useState([]);
   // Offer countdown — aaj raat 12 baje (midnight) tak, har second update
   const [offerLeft, setOfferLeft] = useState("");
@@ -168,6 +176,7 @@ export default function ProductDetail() {
       return;
     }
     if (!isValidPhone(form.phone)) {
+      setPhoneTouched(true);
       setFormError("Please enter a correct mobile number (e.g. 03001234567) — we call this number to confirm your order.");
       return;
     }
@@ -499,11 +508,17 @@ export default function ProductDetail() {
                           type="tel"
                           inputMode="tel"
                           autoComplete="tel"
+                          maxLength={13}
+                          aria-invalid={phoneInvalid}
                           value={form.phone}
                           onChange={e => setForm({ ...form, phone: e.target.value })}
-                          className="w-full border border-gray-300 bg-white rounded-xl p-2 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
+                          onBlur={() => setPhoneTouched(true)}
+                          className={`w-full border bg-white rounded-xl p-2 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 transition placeholder:text-gray-400 ${phoneInvalid ? "border-red-500 focus:ring-red-500 focus:border-red-500" : "border-gray-300 focus:ring-violet-600 focus:border-violet-600"}`}
                         />
                       </div>
+                      {phoneInvalid && (
+                        <p className="text-red-600 text-xs font-semibold mt-1">Please enter a correct mobile number — 11 digits starting with 03 (e.g. 03001234567).</p>
+                      )}
                     </div>
 
                     <div>
