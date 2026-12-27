@@ -23,7 +23,7 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
       <header className="bg-white/95 backdrop-blur text-violet-950 sticky top-0 z-20 border-b border-amber-500/30 shadow-[0_2px_18px_rgba(6,78,59,0.08)]">
         <div className="max-w-[1600px] mx-auto px-4 md:px-10">
           {/* Main Row: Logo + Search + Icons */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6 py-2.5 relative">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 md:gap-6 py-1.5 md:py-2.5 relative">
 
             <nav className="col-start-1 row-start-1 hidden lg:flex items-center gap-2 text-sm font-semibold">
               <Link to="/" className={navClass("home","px-5 py-2")}>Home</Link>
@@ -33,7 +33,7 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
             {/* Logo — center, elegant sample style */}
             <Link to="/" className="col-start-2 row-start-1 flex flex-col items-center gap-0.5 shrink-0 text-center">
               <span className="leading-none">
-                <span className="block text-xl md:text-2xl font-extrabold tracking-[0.08em] text-violet-950">
+                <span className="block text-lg md:text-2xl font-extrabold tracking-[0.08em] text-violet-950">
                   Aura <span className="text-amber-500">Store</span>
                 </span>
                 <span className="block text-[8px] md:text-[9px] font-semibold tracking-[0.42em] uppercase text-amber-600 mt-1">
@@ -91,7 +91,7 @@ export default function Header({ searchTerm, onSearchChange, showSearch, onToggl
               </Link>
             </div>
           </div>
-          <nav className="lg:hidden flex items-center justify-center gap-2 pb-2.5 text-sm font-semibold">
+          <nav className="lg:hidden flex items-center justify-center gap-2 pb-1.5 md:pb-2.5 text-[13px] md:text-sm font-semibold">
             <Link to="/" className={navClass("home","px-4 py-1.5")}>Home</Link>
             <Link to="/?view=all#products" className={navClass("shop","px-4 py-1.5")}>Shop</Link>
             <Link to="/contact" className={navClass("contact","px-4 py-1.5")}>Contact</Link>

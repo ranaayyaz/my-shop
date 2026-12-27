@@ -48,11 +48,11 @@ const FEATURES = [
 export default function WhyChooseUs() {
   return (
     <section className="bg-white border-t border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-14 md:py-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-16">
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto">
           <span className="text-amber-500 font-bold tracking-[0.25em] uppercase text-xs">Why Choose Us</span>
-          <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mt-2">Why Shop With Aura Store?</h2>
+          <h2 className="text-xl md:text-4xl font-extrabold text-gray-900 mt-2">Why Shop With Aura Store?</h2>
           <p className="text-gray-500 mt-3">We make online shopping simple, safe and worry-free — just the way it should be.</p>
         </div>
 
