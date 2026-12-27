@@ -338,17 +338,17 @@ export default function Shop() {
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
           {SLIDES.map((s, idx) => (
-            <div key={idx} className="relative w-full shrink-0 h-[320px] md:h-[520px]">
+            <div key={idx} className="relative w-full shrink-0 h-[230px] md:h-[520px]">
               <img src={s.image} alt={s.title} loading={idx === 0 ? "eager" : "lazy"} decoding="async" className="absolute inset-0 w-full h-full object-cover" />
               <div className="absolute inset-0 bg-gradient-to-r from-violet-950/85 via-violet-950/50 to-transparent"></div>
-              <div className="relative max-w-[1600px] mx-auto px-6 md:px-16 h-full flex flex-col justify-center">
+              <div className="relative max-w-[1600px] mx-auto px-14 md:px-16 h-full flex flex-col justify-center">
                 <span className="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs md:text-sm mb-3">{s.tag}</span>
-                <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-white leading-tight mb-3 max-w-2xl">{s.title}</h2>
-                <p className="text-violet-100 text-base md:text-lg mb-7 max-w-xl">{s.text}</p>
+                <h2 className="text-xl md:text-5xl font-bold tracking-tight text-white leading-snug md:leading-tight mb-2 md:mb-3 max-w-2xl">{s.title}</h2>
+                <p className="text-violet-100 text-sm md:text-lg mb-4 md:mb-7 max-w-xl">{s.text}</p>
                 <div>
                   <button
                     onClick={() => goToCategory(s.category)}
-                    className="bg-amber-500 text-violet-950 px-8 py-3.5 rounded-full font-extrabold hover:bg-amber-400 transition shadow-xl"
+                    className="bg-amber-500 text-violet-950 px-6 py-2.5 md:px-8 md:py-3.5 rounded-full font-extrabold text-sm md:text-base hover:bg-amber-400 transition shadow-xl"
                   >
                     {s.cta}
                   </button>
@@ -402,10 +402,10 @@ export default function Shop() {
 
       {/* Categories Section — card par click = usi category ke products */}
       <section>
-        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
-          <div className="text-center mb-7">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-5 md:py-12">
+          <div className="text-center mb-4 md:mb-7">
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Shop by Category</span>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Browse Categories</h2>
+            <h2 className="text-lg md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Browse Categories</h2>
             <p className="text-gray-500 mt-2">Choose your favourite category — products will filter automatically</p>
           </div>
           <div className="grid grid-cols-3 gap-3 md:gap-12 max-w-5xl mx-auto">
@@ -435,10 +435,10 @@ export default function Shop() {
       {/* On Sale Section */}
       {(!searchTerm && products.length >= 5 && saleProducts.length > 0) && (
         <section>
-          <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
+          <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-5 md:py-12">
             <div className="mb-6">
               <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Limited Deals</span>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">On Sale</h2>
+              <h2 className="text-lg md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">On Sale</h2>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
               {saleProducts.map(renderCard)}
@@ -450,10 +450,10 @@ export default function Shop() {
       {/* New Arrivals Section */}
       {(!searchTerm && products.length >= 5) && (
         <section>
-          <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
+          <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-5 md:py-12">
             <div className="mb-6">
               <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Just Landed</span>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">New Arrivals</h2>
+              <h2 className="text-lg md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">New Arrivals</h2>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-5 gap-4 md:gap-6">
               {newArrivals.map(renderCard)}
@@ -464,12 +464,12 @@ export default function Shop() {
 
            {/* Products Section */}
       <section id="products">
-        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-14">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-5 md:py-14">
 
           {/* Section Header */}
           <div className="mb-7">
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Our Collection</span>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">{showAll ? "All Products" : "Featured Products"}</h2>
+            <h2 className="text-lg md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">{showAll ? "All Products" : "Featured Products"}</h2>
             <p className="text-gray-500 mt-2">
               {productsLoading ? "Loading products..." : <>{searchTerm ? `Search results for "${searchTerm}" — ` : showAll ? "All our products in one place — " : "Handpicked just for you — "}{displayedProducts.length} product{displayedProducts.length !== 1 ? "s" : ""}</>}
             </p>
@@ -486,7 +486,7 @@ export default function Shop() {
               ))}
             </div>
           ) : filteredProducts.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-3xl border-2 border-gray-200 shadow-sm">
+            <div className="text-center py-8 md:py-16 bg-white rounded-3xl border-2 border-gray-200 shadow-sm">
               <div className="w-16 h-16 mx-auto mb-4 bg-violet-100 rounded-full flex items-center justify-center text-2xl">🔍</div>
               <p className="text-gray-700 font-bold text-lg">No products found</p>
               <p className="text-gray-500 text-sm mt-1">Try a different search or category.</p>
@@ -510,10 +510,10 @@ export default function Shop() {
               <div className="grid md:grid-cols-2">
                 <div className="order-2 md:order-1 p-8 md:p-12 flex flex-col justify-center">
                   <span className="text-amber-400 font-bold tracking-[0.25em] uppercase text-xs">Featured Product</span>
-                  <h2 className="text-3xl md:text-4xl font-extrabold text-white mt-3">{spotlight.name}</h2>
+                  <h2 className="text-xl md:text-4xl font-extrabold text-white mt-2 md:mt-3">{spotlight.name}</h2>
                   <p className="text-violet-200 mt-3 line-clamp-3">{spotlight.description}</p>
                   <div className="flex items-center gap-4 mt-6">
-                    <span className="text-3xl font-extrabold text-amber-400">{fmt(spotlight.price)}</span>
+                    <span className="text-xl md:text-3xl font-extrabold text-amber-400">{fmt(spotlight.price)}</span>
                     {spotlight.oldPrice && (
                       <span className="text-violet-300 line-through text-lg">{fmt(spotlight.oldPrice)}</span>
                     )}
@@ -524,7 +524,7 @@ export default function Shop() {
                     </Link>
                   </div>
                 </div>
-                <div className="order-1 md:order-2 relative min-h-[260px] md:min-h-[380px]">
+                <div className="order-1 md:order-2 relative min-h-[180px] md:min-h-[380px]">
                   <img src={cardImage(spotlight.image, 1000)} alt={spotlight.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
                 </div>
               </div>
@@ -535,10 +535,10 @@ export default function Shop() {
 
       {/* Why Choose Us — footer se upar wala section */}
       <section>
-        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-10 md:py-12">
+        <div className="max-w-[1600px] mx-auto px-4 md:px-10 py-5 md:py-12">
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-violet-600 font-semibold tracking-[0.2em] uppercase text-xs">Why Choose Us</span>
-            <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Why Shop With Aura Store?</h2>
+            <h2 className="text-lg md:text-3xl font-bold tracking-tight text-gray-900 mt-1.5">Why Shop With Aura Store?</h2>
             <p className="text-gray-500 mt-3">We make online shopping simple, safe and worry-free — just the way it should be.</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 mt-10">

@@ -35,18 +35,18 @@ export default function Contact() {
       <Header showBack />
 
       {/* Contact Content */}
-      <div className="max-w-4xl mx-auto px-4 py-16">
-        <div className="text-center mb-12">
-          <h1 className="text-4xl font-extrabold text-gray-900 mb-4">Get in Touch</h1>
-          <p className="text-gray-500">Have a question or need help with your order? We'd love to hear from you.</p>
+      <div className="max-w-4xl mx-auto px-4 py-6 md:py-16">
+        <div className="text-center mb-6 md:mb-12">
+          <h1 className="text-2xl md:text-4xl font-extrabold text-gray-900 mb-2 md:mb-4">Get in Touch</h1>
+          <p className="text-sm md:text-base text-gray-500">Have a question or need help with your order? We'd love to hear from you.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10">
           
           {/* Contact Info */}
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Contact Information</h2>
-            <div className="space-y-6">
+          <div className="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+            <h2 className="text-lg md:text-2xl font-bold text-gray-900 mb-4 md:mb-6">Contact Information</h2>
+            <div className="space-y-4 md:space-y-6">
               <div className="flex items-start gap-4">
                 <div className="bg-violet-100 p-3 rounded-full text-xl">📍</div>
                 <div>
@@ -72,8 +72,8 @@ export default function Contact() {
           </div>
 
           {/* Contact Form */}
-          <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100">
-            <h2 className="text-2xl font-bold text-gray-900 mb-6">Send a Message</h2>
+          <div className="bg-white p-5 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+            <h2 className="text-lg md:text-2xl font-bold text-gray-900 mb-4 md:mb-6">Send a Message</h2>
             
             {submitted ? (
               <div className="bg-green-50 text-green-700 p-4 rounded-xl text-center font-semibold">

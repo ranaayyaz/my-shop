@@ -191,52 +191,52 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans">
+    <div className="min-h-screen bg-gray-50 font-sans pb-24 md:pb-0">
       <Header showBack />
 
       {/* Product Detail */}
-      <div className="max-w-6xl mx-auto px-4 py-10 md:py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div className="max-w-6xl mx-auto px-4 py-3 md:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10">
           {/* Image Side */}
           <div>
             <img
               src={product.image}
               alt={product.name}
-              className="w-full h-80 md:h-[450px] object-contain bg-white rounded-3xl shadow-xl"
+              className="w-full h-52 md:h-[450px] object-contain bg-white rounded-3xl shadow-xl"
             />
           </div>
 
           {/* Details Side */}
           <div>
             {product.category && (
-              <span className="inline-block bg-violet-100 text-violet-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-3">
+              <span className="inline-block bg-violet-100 text-violet-900 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider mb-1.5">
                 {product.category}
               </span>
             )}
-            <h1 className="text-3xl md:text-4xl font-extrabold text-gray-900 mb-3">{product.name}</h1>
-            <div className="flex items-baseline gap-3 flex-wrap mb-5">
-              <p className="text-3xl font-extrabold text-violet-900">{fmt(product.price)}</p>
+            <h1 className="text-lg md:text-4xl font-extrabold text-gray-900 leading-snug mb-1 md:mb-3">{product.name}</h1>
+            <div className="flex items-baseline gap-2 md:gap-3 flex-wrap mb-2 md:mb-5">
+              <p className="text-xl md:text-3xl font-extrabold text-violet-900">{fmt(product.price)}</p>
               {product.oldPrice && Number(product.oldPrice) > Number(product.price) && (<>
-                <p className="text-lg text-gray-400 line-through">{fmt(product.oldPrice)}</p>
+                <p className="text-sm md:text-lg text-gray-400 line-through">{fmt(product.oldPrice)}</p>
                 <span className="bg-amber-500 text-violet-950 text-xs font-extrabold px-2.5 py-1 rounded-full">-{Math.round((1 - Number(product.price) / Number(product.oldPrice)) * 100)}% OFF</span>
               </>)}
             </div>
-            <p className="text-gray-600 leading-relaxed mb-6">{product.description}</p>
+            <p className="text-sm md:text-base text-gray-600 leading-snug md:leading-relaxed mb-3 md:mb-6">{product.description}</p>
 
             {/* Quantity Selector */}
-            <div className="flex items-center gap-4 mb-6">
+            <div className="flex items-center gap-3 md:gap-4 mb-3 md:mb-6">
               <span className="font-bold text-gray-800">Quantity:</span>
               <div className="flex items-center gap-3">
                 <button
                   onClick={() => setQty(q => Math.max(1, q - 1))}
-                  className="w-10 h-10 rounded-full border border-gray-300 bg-white font-bold text-xl hover:border-violet-500 hover:text-violet-900 transition"
+                  className="w-8 h-8 md:w-10 md:h-10 rounded-full border border-gray-300 bg-white font-bold text-xl hover:border-violet-500 hover:text-violet-900 transition"
                 >
                   −
                 </button>
-                <span className="font-extrabold text-xl w-8 text-center">{qty}</span>
+                <span className="font-extrabold text-base md:text-xl w-6 md:w-8 text-center">{qty}</span>
                 <button
                   onClick={() => setQty(q => q + 1)}
-                  className="w-10 h-10 rounded-full border border-gray-300 bg-white font-bold text-xl hover:border-violet-500 hover:text-violet-900 transition"
+                  className="w-8 h-8 md:w-10 md:h-10 rounded-full border border-gray-300 bg-white font-bold text-xl hover:border-violet-500 hover:text-violet-900 transition"
                 >
                   +
                 </button>
@@ -245,9 +245,9 @@ export default function ProductDetail() {
             </div>
 
             {/* Expected delivery — customer ko date nazar aati hai */}
-            <div className="flex items-center gap-2.5 bg-green-50 border border-green-200 text-green-800 rounded-xl px-4 py-3 mb-5">
+            <div className="flex items-center gap-2.5 bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 md:px-4 md:py-3 mb-3 md:mb-5">
               <span className="text-xl">🚚</span>
-              <p className="text-sm">
+              <p className="text-xs md:text-sm">
                 Order today — expected delivery by <strong>{expectedDate()}</strong>
                 <> · <strong>And your delivery is absolutely FREE! 🎉</strong></>
               </p>
@@ -259,23 +259,23 @@ export default function ProductDetail() {
                 // TikTok Pixel: customer ne order form khola — InitiateCheckout
                 trackTikTokEvent("InitiateCheckout", productEventParams(product, qty));
               }}
-              className="w-full bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3.5 rounded-full font-bold hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25 text-lg"
+              className="w-full bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3 md:py-3.5 rounded-full font-bold hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25 text-base md:text-lg"
             >
               Order Now
             </button>
             <p className="text-center text-xs text-gray-400 mt-3">Cash on Delivery — Pay when your order arrives</p>
 
             {/* Bharosay wali strip — Order Now ke bilkul paas */}
-            <div className="grid grid-cols-3 gap-2 mt-5">
-              <div className="bg-white border border-gray-200 rounded-xl py-3 px-1 text-center">
+            <div className="grid grid-cols-3 gap-2 mt-3 md:mt-5">
+              <div className="bg-white border border-gray-200 rounded-xl py-2 md:py-3 px-1 text-center">
                 <p className="text-lg">💵</p>
                 <p className="text-[11px] font-bold text-gray-700 mt-1 leading-tight">Cash on Delivery</p>
               </div>
-              <div className="bg-white border border-gray-200 rounded-xl py-3 px-1 text-center">
+              <div className="bg-white border border-gray-200 rounded-xl py-2 md:py-3 px-1 text-center">
                 <p className="text-lg">🚚</p>
                 <p className="text-[11px] font-bold text-gray-700 mt-1 leading-tight">FREE Delivery in 2–5 Days</p>
               </div>
-              <div className="bg-white border border-gray-200 rounded-xl py-3 px-1 text-center">
+              <div className="bg-white border border-gray-200 rounded-xl py-2 md:py-3 px-1 text-center">
                 <p className="text-lg">↩️</p>
                 <p className="text-[11px] font-bold text-gray-700 mt-1 leading-tight">7-Day Easy Exchange</p>
               </div>
@@ -286,11 +286,11 @@ export default function ProductDetail() {
 
       {/* Related Products */}
       {related.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 md:px-8 pb-14">
-          <div className="flex items-end justify-between mb-6">
+        <section className="max-w-7xl mx-auto px-4 md:px-8 pb-8 md:pb-14">
+          <div className="flex items-end justify-between mb-3 md:mb-6">
             <div>
               <span className="text-amber-500 font-bold tracking-[0.25em] uppercase text-xs">More to Explore</span>
-              <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1.5">You May Also Like</h2>
+              <h2 className="text-lg md:text-3xl font-extrabold text-gray-900 mt-1 md:mt-1.5">You May Also Like</h2>
             </div>
             <Link to="/" className="text-sm font-bold text-violet-900 hover:text-amber-500 transition whitespace-nowrap">View All →</Link>
           </div>
@@ -321,15 +321,15 @@ export default function ProductDetail() {
 
       {/* Why Choose Us — footer se upar wala section */}
       <section className="bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 md:px-8 py-14 md:py-16">
+        <div className="max-w-7xl mx-auto px-4 md:px-8 py-8 md:py-16">
           <div className="text-center max-w-2xl mx-auto">
             <span className="text-amber-500 font-bold tracking-[0.25em] uppercase text-xs">Why Choose Us</span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-gray-900 mt-2">Why Shop With Aura Store?</h2>
-            <p className="text-gray-500 mt-3">We make online shopping simple, safe and worry-free — just the way it should be.</p>
+            <h2 className="text-xl md:text-4xl font-extrabold text-gray-900 mt-1.5 md:mt-2">Why Shop With Aura Store?</h2>
+            <p className="text-sm md:text-base text-gray-500 mt-2 md:mt-3">We make online shopping simple, safe and worry-free — just the way it should be.</p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 md:gap-6 mt-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6 mt-5 md:mt-10">
             {WHY_FEATURES.map(f => (
-              <div key={f.title} className="bg-white rounded-3xl border-2 border-gray-200 hover:border-violet-500 shadow-sm transition-colors duration-300 p-6 text-center">
+              <div key={f.title} className="bg-white rounded-3xl border-2 border-gray-200 hover:border-violet-500 shadow-sm transition-colors duration-300 p-4 md:p-6 text-center">
                 <div className="w-14 h-14 mx-auto rounded-full bg-violet-900 flex items-center justify-center shadow-lg">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-7 w-7 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                     {f.icon}
@@ -342,6 +342,22 @@ export default function ProductDetail() {
           </div>
         </div>
       </section>
+
+      {/* Sticky Order bar — mobile par bina scroll Order Now hamesha nazar aye */}
+      {!showForm && (
+        <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 backdrop-blur border-t border-amber-500/40 shadow-[0_-4px_20px_rgba(6,78,59,0.15)] px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center gap-3">
+          <div className="shrink-0">
+            <p className="text-base font-extrabold text-violet-900 leading-none">{fmt(product.price)}</p>
+            <p className="text-[10px] font-semibold text-green-600 mt-1">FREE Delivery · COD</p>
+          </div>
+          <button
+            onClick={() => { setShowForm(true); trackTikTokEvent("InitiateCheckout", productEventParams(product, qty)); }}
+            className="flex-1 bg-gradient-to-r from-violet-900 to-violet-700 text-white py-3 rounded-full font-extrabold text-base shadow-lg shadow-violet-900/25"
+          >
+            Order Now
+          </button>
+        </div>
+      )}
 
       {/* Order Popup (Modal) — Cash on Delivery design */}
       {showForm && (

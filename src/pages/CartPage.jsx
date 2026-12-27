@@ -131,14 +131,14 @@ export default function CartPage() {
 
       {placedOrder ? (
         /* ===== Order Confirmed ===== */
-        <div className="max-w-xl mx-auto px-4 py-14">
+        <div className="max-w-xl mx-auto px-4 py-6 md:py-14">
           <div className="bg-white rounded-3xl shadow-xl border border-violet-100 p-6 md:p-8 text-center">
-            <div className="w-20 h-20 mx-auto mb-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 ring-8 ring-green-100">
+            <div className="w-14 h-14 md:w-20 md:h-20 mx-auto mb-3 md:mb-5 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/30 ring-8 ring-green-100">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
               </svg>
             </div>
-            <h2 className="text-2xl md:text-3xl font-extrabold text-gray-900 mb-2">Order Confirmed!</h2>
+            <h2 className="text-xl md:text-3xl font-extrabold text-gray-900 mb-2">Order Confirmed!</h2>
             <p className="text-gray-500 mb-4">
               Thank you, {placedOrder.name}. Your order has been placed successfully. We will contact you shortly on {placedOrder.phone} to confirm your delivery.
             </p>
@@ -173,13 +173,13 @@ export default function CartPage() {
         </div>
       ) : cart.length === 0 ? (
         /* ===== Empty Cart ===== */
-        <div className="max-w-xl mx-auto px-4 py-20 text-center">
-          <div className="w-20 h-20 mx-auto mb-5 bg-violet-100 rounded-full flex items-center justify-center">
+        <div className="max-w-xl mx-auto px-4 py-10 md:py-20 text-center">
+          <div className="w-14 h-14 md:w-20 md:h-20 mx-auto mb-3 md:mb-5 bg-violet-100 rounded-full flex items-center justify-center">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-violet-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
           </div>
-          <h2 className="text-2xl font-extrabold text-gray-900 mb-2">Your cart is empty</h2>
+          <h2 className="text-xl md:text-2xl font-extrabold text-gray-900 mb-2">Your cart is empty</h2>
           <p className="text-gray-500 mb-6">Add some products and they will show up here.</p>
           <Link to="/" className="inline-block bg-gradient-to-r from-violet-900 to-violet-700 text-white px-8 py-3 rounded-full font-bold hover:from-violet-800 hover:to-violet-600 transition shadow-lg shadow-violet-900/25">
             Continue Shopping
