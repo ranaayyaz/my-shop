@@ -122,9 +122,9 @@ const slugify = (t) =>
 // Kisi bhi product ka saaf URL: /product/<category>/<product-name>
 const productPath = (p) => `/product/${slugify(p.category || "products")}/${slugify(p.name)}`;
 const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
-// Knee pad/warmer product hamesha top par — baqi products ka order same rehta hai
-const isKneeProduct = (p) => (p.name || "").toLowerCase().includes("knee");
-const kneeFirst = (list) => [...list.filter(isKneeProduct), ...list.filter(p => !isKneeProduct(p))];
+// Top products: oil comb sab se pehle, phir knee, phir baqi — baqi order same rehta hai
+const isOilCombProduct = (p) => { const name = (p.name || "").toLowerCase(); return name.includes("oil") && name.includes("comb"); }; const isKneeProduct = (p) => (p.name || "").toLowerCase().includes("knee") || isOilCombProduct(p);
+const kneeFirst = (list) => [...list].sort((a, b) => { const priority = (p) => (isOilCombProduct(p) ? 0 : isKneeProduct(p) ? 1 : 2); return priority(a) - priority(b); });
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
