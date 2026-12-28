@@ -305,6 +305,10 @@ export default function ProductDetail() {
             </button>
             </div>
             <p className="text-center text-xs text-gray-400 mt-3">Cash on Delivery — Pay when your order arrives</p>
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mt-3 text-center">
+              <p className="text-sm font-extrabold text-emerald-800">📦 Parcel khol kar pehle product check karein, phir payment karein</p>
+              <p className="text-xs font-bold text-emerald-700">Open parcel & check first — pay only if satisfied · 100% Original Product</p>
+            </div>
 
             {/* Bharosay wali strip — Order Now ke bilkul paas */}
             <div className="grid grid-cols-3 gap-2 mt-3 md:mt-5">
