@@ -13,7 +13,6 @@ export default defineConfig({
         // dobara download hoti hai, poora bojh har dafa nahi uthta.
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          firebase: ['firebase/app', 'firebase/firestore', 'firebase/auth'],
         },
       },
     },
