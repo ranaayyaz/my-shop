@@ -1,10 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useEffect, useState, lazy, Suspense } from "react";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "./firebase";
-import Shop from "./pages/Shop";
-import ProductDetail from "./pages/ProductDetail";
-import CartPage from "./pages/CartPage";
 import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import { CartProvider } from "./context/CartContext";
@@ -25,6 +20,11 @@ function TikTokPixelTracker() {
 // SPEED: Admin aur baqi secondary pages ab alag chhote hisso (chunks) me load hote hain —
 // customer ko sirf Shop / Product / Cart ka code download karna parta hai,
 // admin panel ka bhari code us ke mobile par fazool load nahi hota.
+// SPEED: har page alag chunk — TikTok se product page par ane wale ko
+// Shop/Cart ka code download nahi karna parta, sirf product page khulta hai.
+const Shop = lazy(() => import("./pages/Shop"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail"));
+const CartPage = lazy(() => import("./pages/CartPage"));
 const Contact = lazy(() => import("./pages/Contact"));
 const AdminLogin = lazy(() => import("./pages/AdminLogin"));
 const AdminPanel = lazy(() => import("./pages/AdminPanel"));
@@ -52,22 +52,22 @@ function FooterGate() {
 // Admin pages ki hifazat — sirf yehi pages login ka intezar karte hain.
 // Pehle POORI site (customer sameet) Firebase Auth ke jawab tak ruki rehti thi,
 // jis se har customer ko khali "Loading..." dikhta tha. Ab store foran khulta hai.
-function AdminGuard({ user, children }) {
+function AdminGuard({ children }) {
+  const [user, setUser] = useState(undefined);
+  // Firebase Auth ka bhari code sirf admin page khulne par load hota hai
+  useEffect(() => {
+    let unsub;
+    Promise.all([import("firebase/auth"), import("./firebaseAdmin")]).then(([{ onAuthStateChanged }, { auth }]) => {
+      unsub = onAuthStateChanged(auth, (currentUser) => setUser(currentUser));
+    });
+    return () => { if (unsub) unsub(); };
+  }, []);
   if (user === undefined) return <PageLoading />;
   if (!user) return <Navigate to="/admin/login" />;
   return children;
 }
 
 export default function App() {
-  const [user, setUser] = useState(undefined);
-
-  // Check karna ke admin login hai ya nahi (background me — site is par rukti nahi)
-  useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-    });
-    return () => unsub();
-  }, []);
 
   return (
     <BrowserRouter>
@@ -91,14 +91,14 @@ export default function App() {
         {/* Admin Panel (Protected - sirf login hone par khulega) */}
         <Route
           path="/admin"
-          element={<AdminGuard user={user}><AdminPanel /></AdminGuard>}
+          element={<AdminGuard><AdminPanel /></AdminGuard>}
         />
         <Route
           path="/admin/add-product"
-          element={<AdminGuard user={user}><AddProduct /></AdminGuard>}
+          element={<AdminGuard><AddProduct /></AdminGuard>}
         />
         <Route path="/contact" element={<Contact />} />
-        <Route path="/admin/messages" element={<AdminGuard user={user}><AdminMessages /></AdminGuard>} />
+        <Route path="/admin/messages" element={<AdminGuard><AdminMessages /></AdminGuard>} />
       </Routes>
       </Suspense>
 

@@ -1,103 +1,138 @@
-import { initializeApp } from "firebase/app";
-import {
-  initializeFirestore,
-  persistentLocalCache,
-  persistentMultipleTabManager,
-  collection,
-  getDocsFromServer,
-} from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+// SPEED (30 Dec 2026): Customer pages par Firebase ka bhari SDK (654KB)
+// load NAHI hota. Products/orders seedha halki REST request se ate/jate hain.
+// Admin pages ke liye SDK alag file firebaseAdmin.js me hai, sirf admin khulta
+// hai to load hota hai. Customer ka mobile data aur time dono bachte hain.
+const PROJECT = "my-shop-5e7e0";
+const API_KEY = "AIzaSyCQ0p5FVhr7CNFnqryCrOm9W-vdToQiXPM";
+const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
-const firebaseConfig = {
-    apiKey: "AIzaSyCQ0p5FVhr7CNFnqryCrOm9W-vdToQiXPM",
-    authDomain: "my-shop-5e7e0.firebaseapp.com",
-    projectId: "my-shop-5e7e0",
-    storageBucket: "my-shop-5e7e0.firebasestorage.app",
-    messagingSenderId: "675862469080",
-    appId: "1:675862469080:web:48f9e1334a691448843aad",
-    measurementId: "G-PDVCWCWVDS"
+// Firestore REST ka field format <-> aam JS value
+function decodeValue(v) {
+  if (!v || typeof v !== "object") return v;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return Number(v.doubleValue);
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("timestampValue" in v) {
+    const d = new Date(v.timestampValue);
+    return { seconds: Math.floor(d.getTime() / 1000), toDate: () => d };
+  }
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(decodeValue);
+  if ("mapValue" in v) return decodeFields(v.mapValue.fields || {});
+  return null;
+}
+function decodeFields(fields) {
+  const out = {};
+  for (const [k, v] of Object.entries(fields || {})) out[k] = decodeValue(v);
+  return out;
+}
+function encodeValue(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === "string") return { stringValue: v };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(encodeValue) } };
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  const fields = {};
+  for (const [k, val] of Object.entries(v)) fields[k] = encodeValue(val);
+  return { mapValue: { fields } };
+}
+
+// Order/message bhejna: pehle mobile me save (queue), phir background me
+// server par. Net band ho ya tab band ho jaye to agli dafa site khulne par
+// khud bhej diya jata hai — order gum nahi hota.
+const QUEUE_KEY = "aura_pending_docs";
+function readQueue() {
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch (e) { return []; }
+}
+function writeQueue(q) {
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(q)); } catch (e) { /* ignore */ }
+}
+async function sendDoc(item) {
+  const fields = {};
+  for (const [k, v] of Object.entries(item.data)) fields[k] = encodeValue(v);
+  const res = await fetch(`${BASE}/${item.collection}?key=${API_KEY}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fields }),
+    keepalive: true,
+  });
+  if (!res.ok) throw new Error("Firestore " + res.status);
+}
+let flushing = false;
+export async function flushPendingDocs() {
+  if (flushing) return;
+  flushing = true;
+  try {
+    let q = readQueue();
+    while (q.length) {
+      await sendDoc(q[0]);
+      q = q.slice(1);
+      writeQueue(q);
+    }
+  } catch (e) { /* net slow hai, queue me rehne do, agli dafa phir try hoga */ }
+  flushing = false;
+}
+export function addDocument(collectionName, data) {
+  const item = { collection: collectionName, data: { ...data, createdAt: new Date().toISOString() } };
+  // createdAt ko timestamp banana hai, string nahi — encode se pehle Date me badlo
+  item.data.createdAt = new Date();
+  const q = readQueue();
+  // Date JSON me string ban jata hai; queue se wapas ate waqt pehchan ke liye nishan
+  q.push({ collection: collectionName, data: { ...data, createdAt: { __ts: new Date().toISOString() } } });
+  writeQueue(q);
+  return flushPendingDocs();
+}
+// Queue wala __ts nishan asal timestamp me badalna (sendDoc se pehle)
+const _sendDoc = sendDoc;
+sendDoc = async function (item) {
+  const data = { ...item.data };
+  if (data.createdAt && data.createdAt.__ts) data.createdAt = new Date(data.createdAt.__ts);
+  return _sendDoc({ ...item, data });
 };
-
-const app = initializeApp(firebaseConfig);
-
-// Ye 2 lines sab se zaroori hain jahan hum db aur auth export kar rahe hain
-//
-// PERSISTENT CACHE (ORDER SPEED FIX, 2026-12-10):
-// Pehle order ka button dabane par customer ko server ke jawab ka wait karna
-// parta tha — slow net par kai seconds lag jate thay. Ab order pehle customer
-// ke browser me save ho jata hai aur background me khud server par chala jata
-// hai, is liye "Order Confirmed" foran nazar aata hai. Tab band ho jaye tab
-// bhi order gum nahi hota — agli dafa site khulne par sync ho jata hai.
-export const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
-});
-export const auth = getAuth(app);
-
-// NOTE: Firebase Storage hata diya hai — photos Cloudinary par hain, storage ka code
-// har customer ke liye fazool load hota tha (site slow hoti thi).
+if (typeof window !== "undefined") {
+  window.addEventListener("online", flushPendingDocs);
+  setTimeout(flushPendingDocs, 3000);
+}
 
 // ---------- Products Cache (SPEED + FORAN UPDATE) ----------
-// Page foran khulne ke liye products pehle cache se dikhate hain, lekin
-// peeche (background me) server se fresh list la kar screen khud update
-// kar dete hain. Is se site tez bhi rehti hai aur admin ki price/sale
-// wali tabdeeli ~1 second me nazar aa jati hai — 5 minute wala wait khatam
-// (2026-12-10: Ayyaz ki shikayat ke update bohat late hota hai).
 let productsCache = null;
 let productsCacheTime = 0;
 let refreshing = null;
-const REFRESH_GAP = 15 * 1000; // background refresh zyada se zyada har 15 second me
+const REFRESH_GAP = 15 * 1000;
 const productListeners = new Set();
-
-// Pages is se fresh list milte hi apni screen update kar lete hain
 export function onProductsUpdated(cb) {
   productListeners.add(cb);
   return () => productListeners.delete(cb);
 }
-
-// Jab admin product add/edit/delete kare to cache foran saaf kar do —
-// agli dafa list seedha server se fresh ayegi
 export function clearProductsCache() {
   productsCache = null;
   productsCacheTime = 0;
-  try {
-    localStorage.removeItem("aura_products"); sessionStorage.removeItem("aura_products");
-  } catch (e) { /* ignore */ }
+  try { localStorage.removeItem("aura_products"); sessionStorage.removeItem("aura_products"); } catch (e) { /* ignore */ }
 }
-
 function saveProductsCache(list) {
   productsCache = list;
   productsCacheTime = Date.now();
-  try {
-    localStorage.setItem("aura_products", JSON.stringify({ time: productsCacheTime, list }));
-  } catch (e) { /* ignore */ }
+  try { localStorage.setItem("aura_products", JSON.stringify({ time: productsCacheTime, list })); } catch (e) { /* ignore */ }
 }
-
 async function fetchFreshProducts() {
-  // getDocsFromServer: hamesha server se fresh list — persistent cache
-  // kabhi purani products list na de de
-  const snap = await getDocsFromServer(collection(db, "products"));
-  const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const res = await fetch(`${BASE}/products?pageSize=300&key=${API_KEY}`);
+  if (!res.ok) throw new Error("Firestore " + res.status);
+  const json = await res.json();
+  const list = (json.documents || []).map(d => ({ id: d.name.split("/").pop(), ...decodeFields(d.fields) }));
   saveProductsCache(list);
   productListeners.forEach(cb => { try { cb(list); } catch (e) { /* ignore */ } });
   return list;
 }
-
 function refreshInBackground() {
   if (refreshing) return;
   if (Date.now() - productsCacheTime < REFRESH_GAP) return;
-  refreshing = fetchFreshProducts()
-    .catch(() => { /* net slow ho to purani list hi chalti rahe gi */ })
-    .finally(() => { refreshing = null; });
+  refreshing = fetchFreshProducts().catch(() => {}).finally(() => { refreshing = null; });
 }
-
 export async function getProductsCached(force = false) {
   if (force) return fetchFreshProducts();
-  if (productsCache) {
-    refreshInBackground();
-    return productsCache;
-  }
-  // Pichli dafa ki list foran de do (page foran khule), peeche se fresh
-  // list la kar screen khud update ho jayegi
+  if (productsCache) { refreshInBackground(); return productsCache; }
   try {
     const raw = localStorage.getItem("aura_products") || sessionStorage.getItem("aura_products");
     if (raw) {
@@ -109,8 +144,24 @@ export async function getProductsCached(force = false) {
         return productsCache;
       }
     }
-  } catch (e) { /* sessionStorage band ho to ignore kar do */ }
+  } catch (e) { /* ignore */ }
   return fetchFreshProducts();
+}
+
+// Recent orders (social proof popup) — halki REST query, SDK nahi
+export async function getRecentOrders() {
+  const res = await fetch(`${BASE}:runQuery?key=${API_KEY}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ structuredQuery: {
+      from: [{ collectionId: "orders" }],
+      orderBy: [{ field: { fieldPath: "createdAt" }, direction: "DESCENDING" }],
+      limit: 30,
+    } }),
+  });
+  if (!res.ok) throw new Error("Firestore " + res.status);
+  const rows = await res.json();
+  return rows.filter(r => r.document).map(r => decodeFields(r.document.fields));
 }
 
 // ---------- Card Image Chhota Karna (SPEED) ----------
