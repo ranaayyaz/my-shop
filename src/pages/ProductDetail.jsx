@@ -152,7 +152,24 @@ export default function ProductDetail() {
   }, [product?.id]);
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center font-bold text-xl">Loading...</div>;
+    return (
+      <div className="min-h-screen bg-gray-50 font-sans" aria-busy="true">
+        <div className="max-w-6xl mx-auto px-4 py-3 md:py-16 animate-pulse">
+          <div className="h-10 w-44 bg-emerald-100 rounded-full mb-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-10">
+            <div className="w-full h-52 md:h-[450px] bg-white rounded-3xl shadow" />
+            <div>
+              <div className="h-6 w-32 bg-emerald-100 rounded-full mb-3" />
+              <div className="h-8 w-full bg-gray-200 rounded-xl mb-2" />
+              <div className="h-8 w-2/3 bg-gray-200 rounded-xl mb-4" />
+              <div className="h-9 w-40 bg-amber-100 rounded-xl mb-4" />
+              <div className="h-12 w-full bg-emerald-200 rounded-full" />
+              <p className="text-center text-sm font-bold text-emerald-800 mt-3">Aura Store — FREE Delivery · Cash on Delivery</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (!product) {
@@ -234,8 +251,10 @@ export default function ProductDetail() {
           {/* Image Side */}
           <div>
             <img
-              src={product.image}
+              src={cardImage(product.image, 800)}
               alt={product.name}
+              fetchPriority="high"
+              decoding="async"
               className="w-full h-52 md:h-[450px] object-contain bg-white rounded-3xl shadow-xl"
             />
           </div>
@@ -278,6 +297,12 @@ export default function ProductDetail() {
               <span className="font-bold text-gray-900">Subtotal: {fmt(subtotal)}</span>
             </div>
 
+            <div className="bg-white border-2 border-emerald-200 rounded-xl px-3 py-2.5 mb-3 text-sm">
+              <div className="flex justify-between"><span className="text-gray-600">Price</span><strong>{fmt(subtotal)}</strong></div>
+              <div className="flex justify-between mt-0.5"><span className="text-gray-600">Delivery</span><strong className="text-green-600">FREE</strong></div>
+              <div className="flex justify-between mt-1 pt-1.5 border-t border-emerald-100 text-base"><span className="font-extrabold text-gray-900">Total payable on delivery</span><span className="font-extrabold text-emerald-800">{fmt(total)}</span></div>
+            </div>
+
             {/* Expected delivery — customer ko date nazar aati hai */}
             <div className="flex items-center gap-2.5 bg-green-50 border border-green-200 text-green-800 rounded-xl px-3 py-2 md:px-4 md:py-3 mb-3 md:mb-5">
               <span className="text-xl">🚚</span>
@@ -307,7 +332,7 @@ export default function ProductDetail() {
             <p className="text-center text-xs text-gray-400 mt-3">Cash on Delivery — Pay when your order arrives</p>
             <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mt-3 text-center">
               <p className="text-sm font-extrabold text-emerald-800">📦 Parcel khol kar pehle product check karein, phir payment karein</p>
-              <p className="text-xs font-bold text-emerald-700">Open parcel & check first — pay only if satisfied · 100% Original Product</p>
+              <p className="text-xs font-bold text-emerald-700 mt-0.5">Open parcel &amp; check first — pay only if satisfied · 100% Original Product</p>
             </div>
 
             {/* Bharosay wali strip — Order Now ke bilkul paas */}
