@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { signInWithEmailAndPassword, sendPasswordResetEmail } from "firebase/auth";
-import { auth } from "../firebase";
+import { auth } from "../firebaseAdmin";
 import { useNavigate } from "react-router-dom";
 
 export default function AdminLogin() {

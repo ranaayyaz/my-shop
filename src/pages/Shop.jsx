@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { collection, getDocsFromServer, query, orderBy, limit } from "firebase/firestore";
-import { db, getProductsCached, onProductsUpdated, cardImage } from "../firebase";
+import { getProductsCached, onProductsUpdated, cardImage, getRecentOrders } from "../firebase";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useCart } from "../context/CartContext";
 import Header from "../components/Header";
 // Home page ke barray banners (carousel) — image ya text badalna ho to sirf yahin se badle ga
 const SLIDES = [
   {
-    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=75",
+    image: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=800&q=70",
     tag: "Home Essentials",
     title: "Everything Your Home Needs",
     text: "Smart daily-use essentials for your kitchen and home — delivered straight to your doorstep.",
@@ -15,7 +14,7 @@ const SLIDES = [
     category: "Home & Kitchen",
   },
   {
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1200&q=75",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=70",
     tag: "Latest Tech",
     title: "Gadgets That Upgrade Your Life",
     text: "Headphones, gadgets and much more — genuine products at prices you will love.",
@@ -23,7 +22,7 @@ const SLIDES = [
     category: "Gadgets & Electronics",
   },
   {
-    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1200&q=75",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=70",
     tag: "Fashion & Accessories",
     title: "Details That Complete Your Look",
     text: "Watches and accessories crafted to stand out — finish your style the right way.",
@@ -31,7 +30,7 @@ const SLIDES = [
     category: "Fashion & Accessories",
   },
   {
-    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1200&q=75",
+    image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=800&q=70",
     tag: "Season Sale",
     title: "Big Savings, Every Single Week",
     text: "Fresh deals on selected products — grab your favourites before they are gone.",
@@ -122,9 +121,9 @@ const slugify = (t) =>
 // Kisi bhi product ka saaf URL: /product/<category>/<product-name>
 const productPath = (p) => `/product/${slugify(p.category || "products")}/${slugify(p.name)}`;
 const fmt = (n) => "Rs " + Number(n || 0).toLocaleString("en-US", { maximumFractionDigits: 0 });
-// Top products: oil comb sab se pehle, phir knee, phir baqi — baqi order same rehta hai
-const isOilCombProduct = (p) => { const name = (p.name || "").toLowerCase(); return name.includes("oil") && name.includes("comb"); }; const isKneeProduct = (p) => (p.name || "").toLowerCase().includes("knee") || isOilCombProduct(p);
-const kneeFirst = (list) => [...list].sort((a, b) => { const priority = (p) => (isOilCombProduct(p) ? 0 : isKneeProduct(p) ? 1 : 2); return priority(a) - priority(b); });
+// Knee pad/warmer product hamesha top par — baqi products ka order same rehta hai
+const isKneeProduct = (p) => { const n=(p.name||"").toLowerCase(); return n.includes("oil comb") || n.includes("knee"); };
+const kneeFirst = (list) => [...list].sort((a,b)=>{const r=(p)=>{const n=(p.name||"").toLowerCase(); return n.includes("oil comb")?0:n.includes("knee")?1:2;}; return r(a)-r(b);});
 
 export default function Shop() {
   const [products, setProducts] = useState([]);
@@ -197,11 +196,9 @@ export default function Shop() {
   useEffect(() => {
     (async () => {
       try {
-        // getDocsFromServer: hamesha taaza orders — persistent cache purane na de de
-        const snap = await getDocsFromServer(query(collection(db, "orders"), orderBy("createdAt", "desc"), limit(30)));
+        const orders = await getRecentOrders();
         const nowSec = Date.now() / 1000;
-        const list = snap.docs
-          .map(d => d.data())
+        const list = orders
           .filter(o => o.createdAt?.seconds && nowSec - o.createdAt.seconds < 7 * 86400 && o.items?.[0]?.name)
           .sort((a, b) => b.createdAt.seconds - a.createdAt.seconds)
           .slice(0, 8)
@@ -530,7 +527,7 @@ export default function Shop() {
                   </div>
                 </div>
                 <div className="order-1 md:order-2 relative min-h-[180px] md:min-h-[380px]">
-                  <img src={cardImage(spotlight.image, 1000)} alt={spotlight.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={cardImage(spotlight.image, 800)} alt={spotlight.name} loading="lazy" decoding="async" className="absolute inset-0 w-full h-full object-cover" />
                 </div>
               </div>
             </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, doc, deleteDoc } from "firebase/firestore";
-import { db } from "../firebase";
+import { db } from "../firebaseAdmin";
 import { Link } from "react-router-dom";
 
 export default function AdminMessages() {

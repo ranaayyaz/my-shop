@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db } from "../firebase";
+import { addDocument } from "../firebase";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 
@@ -12,11 +11,10 @@ export default function Contact() {
     e.preventDefault();
     try {
       // Message Firebase mein save karna
-      await addDoc(collection(db, "messages"), {
+      await addDocument("messages", {
         name: form.name,
         email: form.email,
         message: form.message,
-        createdAt: serverTimestamp(),
       });
       
       setSubmitted(true);

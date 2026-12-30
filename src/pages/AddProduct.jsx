@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { collection, addDoc, doc, getDoc, updateDoc, serverTimestamp } from "firebase/firestore";
-import { db, clearProductsCache } from "../firebase";
+import { db } from "../firebaseAdmin";
+import { clearProductsCache } from "../firebase";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 export default function AddProduct() {

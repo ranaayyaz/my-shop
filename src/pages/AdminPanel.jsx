@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { collection, onSnapshot, doc, updateDoc, deleteDoc } from "firebase/firestore";
-import { db, auth, clearProductsCache } from "../firebase";
+import { db, auth } from "../firebaseAdmin";
+import { clearProductsCache } from "../firebase";
 import { useNavigate, Link } from "react-router-dom";
 import { signOut } from "firebase/auth";
 

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
-import { db, getProductsCached, onProductsUpdated, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
+import { addDocument, getProductsCached, onProductsUpdated, cardImage, loadSavedCustomer, saveCustomer, isValidPhone } from "../firebase";
 import { trackTikTokEvent, productEventParams } from "../tiktokPixel";
 import Header from "../components/Header";
 
@@ -206,7 +205,7 @@ export default function ProductDetail() {
     // aur background me server par chala jata hai, is liye confirmation
     // FORAN dikhate hain. Net slow ho ya tab band ho jaye, order phir bhi
     // pohanch jata hai.
-    addDoc(collection(db, "orders"), {
+    addDocument("orders", {
       customerName: form.name,
       phone: form.phone,
       address: form.address + ", " + form.city,
@@ -215,7 +214,6 @@ export default function ProductDetail() {
       shipping: shippingFee,
       total,
       status: "pending",
-      createdAt: serverTimestamp(),
     }).catch(err => console.error("Order sync error:", err));
     // Details yaad kar lo — agli dafa is customer ko form nahi bharna pare ga
     saveCustomer(form);
