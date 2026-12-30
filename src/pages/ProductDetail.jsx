@@ -230,7 +230,7 @@ export default function ProductDetail() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans pb-24 md:pb-0">
+    <div className="min-h-screen bg-gray-50 font-sans pb-24">
       <style>{`
         @keyframes aura-spin { to { transform: rotate(360deg); } }
         @keyframes aura-shine { 0% { left: -80%; } 55%, 100% { left: 130%; } }
@@ -411,9 +411,10 @@ export default function ProductDetail() {
         </div>
       </section>
 
-      {/* Sticky Order bar — mobile par bina scroll Order Now hamesha nazar aye */}
+      {/* Sticky Order bar — har screen par bina scroll Order Now hamesha nazar aye */}
       {!showForm && (
-        <div className="fixed bottom-0 left-0 right-0 z-40 md:hidden bg-white/95 backdrop-blur border-t border-amber-500/40 shadow-[0_-4px_20px_rgba(6,78,59,0.15)] px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] flex items-center gap-3">
+        <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur border-t border-amber-500/40 shadow-[0_-4px_20px_rgba(6,78,59,0.15)] px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
+        <div className="max-w-3xl mx-auto flex items-center gap-3">
           <div className="shrink-0">
             <p className="text-base font-extrabold text-violet-900 leading-none">{fmt(product.price)}</p>
             <p className="text-[10px] font-semibold text-green-600 mt-1">FREE Delivery · COD</p>
@@ -424,9 +425,10 @@ export default function ProductDetail() {
             onClick={() => { setShowForm(true); trackTikTokEvent("InitiateCheckout", productEventParams(product, qty)); }}
             className="aura-order-btn py-3 rounded-full font-extrabold text-base tracking-wide"
           >
-            🛒 Order Now
+            🛒 Order Now<span className="hidden sm:inline"> — FREE Delivery</span>
           </button>
           </div>
+        </div>
         </div>
       )}
 
@@ -438,7 +440,7 @@ export default function ProductDetail() {
             {!orderPlaced ? (
               <>
                 {/* Popup Header — website theme: violet gradient + amber line */}
-                <div className="relative shrink-0 bg-gradient-to-r from-violet-950 via-violet-900 to-violet-800 px-4 py-2">
+                <div className="relative shrink-0 bg-gradient-to-r from-violet-950 via-violet-900 to-violet-800 px-4 py-1.5">
                   <div className="absolute top-0 left-0 right-0 h-1 bg-amber-500"></div>
                   <div className="flex items-center gap-3">
                     <span className="bg-amber-500 rounded-xl p-2 shadow-md shrink-0">
@@ -458,60 +460,31 @@ export default function ProductDetail() {
                   </div>
                 </div>
 
-                <div className="px-4 pt-2.5 pb-24 overflow-y-auto flex-1 overscroll-contain scroll-smooth [-webkit-overflow-scrolling:touch]">
-                  {/* Product Box */}
-                  <div className="flex gap-3 border-2 border-violet-100 bg-violet-50/60 rounded-2xl p-2 mb-2">
-                    <div className="relative shrink-0">
-                      <img src={product.image} alt={product.name} className="w-11 h-11 object-cover rounded-xl" />
-                      <span className="absolute -top-2 -right-2 bg-violet-900 text-white text-[10px] font-bold h-5 w-5 flex items-center justify-center rounded-full">
-                        {qty}
-                      </span>
+                <div className="px-4 pt-2 pb-2 overflow-y-auto flex-1 overscroll-contain">
+                  {/* Compact strip: product + qty + total ek hi line mein,
+                      taake saaray fields bina scroll nazar ayen */}
+                  <div className="flex items-center gap-2.5 border-2 border-violet-100 bg-violet-50/60 rounded-2xl px-2 py-1.5 mb-2">
+                    <img src={product.image} alt={product.name} className="w-10 h-10 object-cover rounded-xl shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold text-gray-900 text-[13px] leading-tight truncate">{product.name}</p>
+                      <p className="text-[12px] text-gray-600">Delivery <strong className="text-green-600">FREE</strong> · by {expectedDate()}</p>
                     </div>
-                    <div>
-                      <p className="font-bold text-gray-900 text-sm leading-snug">{product.name}</p>
-                      <p className="text-sm font-extrabold text-violet-900 mt-0.5">{fmt(product.price)}</p>
-                      <div className="inline-flex items-center border border-violet-200 bg-white rounded-full mt-1 shadow-sm">
-                        <button onClick={() => setQty(q => Math.max(1, q - 1))} className="px-2.5 py-0.5 font-bold text-violet-900 hover:bg-violet-100 rounded-full">−</button>
-                        <span className="w-8 text-center text-sm font-bold">{qty}</span>
-                        <button onClick={() => setQty(q => q + 1)} className="px-2.5 py-0.5 font-bold text-violet-900 hover:bg-violet-100 rounded-full">+</button>
-                      </div>
+                    <div className="inline-flex items-center border border-violet-200 bg-white rounded-full shadow-sm shrink-0">
+                      <button onClick={() => setQty(q => Math.max(1, q - 1))} className="px-2 py-0.5 font-bold text-violet-900 hover:bg-violet-100 rounded-full">−</button>
+                      <span className="w-6 text-center text-sm font-bold">{qty}</span>
+                      <button onClick={() => setQty(q => q + 1)} className="px-2 py-0.5 font-bold text-violet-900 hover:bg-violet-100 rounded-full">+</button>
                     </div>
-                  </div>
-
-                  {/* Price Summary */}
-                  <div className="bg-violet-50 border border-violet-100 rounded-2xl px-3 py-2 mb-2 text-[13px] space-y-0.5">
-                    <div className="flex justify-between">
-                      <span className="text-gray-700">Subtotal</span>
-                      <span className="text-gray-900">{fmt(subtotal)}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-gray-700">Shipping</span>
-                      <span className={shippingFee === 0 ? "font-bold text-green-600" : "text-gray-900"}>{shippingFee === 0 ? "FREE" : fmt(shippingFee)}</span>
-                    </div>
-                    <div className="flex justify-between font-extrabold text-base border-t border-violet-200 mt-0.5 pt-1.5">
-                      <span className="text-violet-950">Total</span>
-                      <span className="text-violet-900">{fmt(total)}</span>
+                    <div className="text-right shrink-0">
+                      <p className="text-[10px] font-bold text-gray-500 uppercase leading-none">Total</p>
+                      <p className="text-base font-extrabold text-violet-900 leading-tight">{fmt(total)}</p>
                     </div>
                   </div>
-
-                  {/* Shipping Method */}
-                  <p className="text-[13px] font-bold text-gray-800 mb-1">Shipping method</p>
-                  <div className="flex items-center gap-3 border-2 border-violet-600 bg-violet-50 rounded-2xl px-3 py-1.5 mb-2.5 shadow-sm">
-                    <input type="radio" checked readOnly className="w-5 h-5 accent-violet-700" />
-                    <span><span className="font-bold text-violet-950 block leading-tight">Standard</span><span className="text-xs text-gray-500">Expected delivery by {expectedDate()} (2–5 days)</span></span>
-                    <span className={`ml-auto ${shippingFee === 0 ? "font-bold text-green-600" : "text-gray-600"}`}>{shippingFee === 0 ? "FREE" : fmt(shippingFee)}</span>
-                  </div>
-
-                  {/* Address Form */}
-                  <div className="text-center mb-2">
-                    <h3 className="font-extrabold text-gray-900">Enter your shipping address</h3>
-                    <div className="w-10 h-1 bg-amber-500 rounded-full mx-auto mt-1"></div>
-                  </div>
-                  <div className="space-y-2">
+                  <h3 className="font-extrabold text-gray-900 text-sm mb-1.5">Enter your shipping address</h3>
+                  <div className="space-y-1.5">
                     <div>
                       <label className="block text-xs font-semibold text-gray-800 mb-0.5">Full Name <span className="text-red-500">*</span></label>
                       <div className="relative">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-2 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-1.5 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
                         </svg>
                         <input
@@ -519,7 +492,7 @@ export default function ProductDetail() {
                           autoComplete="name"
                           value={form.name}
                           onChange={e => setForm({ ...form, name: e.target.value })}
-                          className="w-full border border-gray-300 bg-white rounded-xl p-2 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
+                          className="w-full border border-gray-300 bg-white rounded-xl px-2 py-1.5 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
                         />
                       </div>
                     </div>
@@ -527,7 +500,7 @@ export default function ProductDetail() {
                     <div>
                       <label className="block text-xs font-semibold text-gray-800 mb-0.5">Contact Number <span className="text-red-500">*</span></label>
                       <div className="relative">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-2 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-1.5 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
                           <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
                         </svg>
                         <input
@@ -540,7 +513,7 @@ export default function ProductDetail() {
                           value={form.phone}
                           onChange={e => setForm({ ...form, phone: e.target.value })}
                           onBlur={() => setPhoneTouched(true)}
-                          className={`w-full border bg-white rounded-xl p-2 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 transition placeholder:text-gray-400 ${phoneInvalid ? "border-red-500 focus:ring-red-500 focus:border-red-500" : "border-gray-300 focus:ring-violet-600 focus:border-violet-600"}`}
+                          className={`w-full border bg-white rounded-xl px-2 py-1.5 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 transition placeholder:text-gray-400 ${phoneInvalid ? "border-red-500 focus:ring-red-500 focus:border-red-500" : "border-gray-300 focus:ring-violet-600 focus:border-violet-600"}`}
                         />
                       </div>
                       {phoneInvalid && (
@@ -551,7 +524,7 @@ export default function ProductDetail() {
                     <div>
                       <label className="block text-xs font-semibold text-gray-800 mb-0.5">Complete Address <span className="text-red-500">*</span></label>
                       <div className="relative">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-2 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-1.5 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
                         <input
@@ -559,7 +532,7 @@ export default function ProductDetail() {
                           autoComplete="street-address"
                           value={form.address}
                           onChange={e => setForm({ ...form, address: e.target.value })}
-                          className="w-full border border-gray-300 bg-white rounded-xl p-2 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
+                          className="w-full border border-gray-300 bg-white rounded-xl px-2 py-1.5 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
                         />
                       </div>
                     </div>
@@ -567,7 +540,7 @@ export default function ProductDetail() {
                     <div>
                       <label className="block text-xs font-semibold text-gray-800 mb-0.5">City <span className="text-red-500">*</span></label>
                       <div className="relative">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-2 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 absolute left-3 top-1.5 text-violet-500" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" />
                         </svg>
                         <input
@@ -575,14 +548,14 @@ export default function ProductDetail() {
                           autoComplete="address-level2"
                           value={form.city}
                           onChange={e => setForm({ ...form, city: e.target.value })}
-                          className="w-full border border-gray-300 bg-white rounded-xl p-2 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
+                          className="w-full border border-gray-300 bg-white rounded-xl px-2 py-1.5 pl-10 text-[15px] shadow-sm focus:outline-none focus:ring-2 focus:ring-violet-600 focus:border-violet-600 transition placeholder:text-gray-400"
                         />
                       </div>
                     </div>
                   </div>
 
                   {formError && (
-                    <p className="text-red-600 text-sm font-semibold bg-red-50 border border-red-200 rounded-xl px-3 py-2 mt-4">{formError}</p>
+                    <p className="text-red-600 text-sm font-semibold bg-red-50 border border-red-200 rounded-xl px-3 py-1.5 mt-2">{formError}</p>
                   )}
 
                 </div>
