@@ -60,7 +60,7 @@ export function clearProductsCache() {
   productsCache = null;
   productsCacheTime = 0;
   try {
-    sessionStorage.removeItem("aura_products");
+    localStorage.removeItem("aura_products"); sessionStorage.removeItem("aura_products");
   } catch (e) { /* ignore */ }
 }
 
@@ -68,7 +68,7 @@ function saveProductsCache(list) {
   productsCache = list;
   productsCacheTime = Date.now();
   try {
-    sessionStorage.setItem("aura_products", JSON.stringify({ time: productsCacheTime, list }));
+    localStorage.setItem("aura_products", JSON.stringify({ time: productsCacheTime, list }));
   } catch (e) { /* ignore */ }
 }
 
@@ -99,7 +99,7 @@ export async function getProductsCached(force = false) {
   // Pichli dafa ki list foran de do (page foran khule), peeche se fresh
   // list la kar screen khud update ho jayegi
   try {
-    const raw = sessionStorage.getItem("aura_products");
+    const raw = localStorage.getItem("aura_products") || sessionStorage.getItem("aura_products");
     if (raw) {
       const saved = JSON.parse(raw);
       if (saved && Array.isArray(saved.list) && saved.list.length) {
