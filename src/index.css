@@ -47,3 +47,11 @@ html {
   background-color: #065f46;
   color: #ffffff;
 }
+
+/* WhatsApp floating button — mirror shine line jo chalti rehti hai */
+.aura-wa-float::after{
+  content:""; position:absolute; top:-20%; left:-80%; width:45%; height:140%;
+  background:linear-gradient(105deg, transparent, rgba(255,255,255,.85), transparent);
+  transform:skewX(-20deg); animation:aura-wa-shine 2.2s ease-in-out infinite;
+}
+@keyframes aura-wa-shine{ 0%{left:-80%} 55%{left:130%} 100%{left:130%} }
